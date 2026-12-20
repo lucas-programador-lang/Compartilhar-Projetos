@@ -2119,3 +2119,56 @@ body:not(.is-guest) #mobileNav a[href*="register"] {
   .dash-v2 .stat-grid .stat-card{transition:none}
   .dash-v2 .stat-grid .stat-card:hover{transform:none}
 }
+
+/* =========================================================
+   PUBLICAR PROJETO v2 (escopo: .pub-page)
+   ========================================================= */
+.pub-page .pub-head{margin-bottom:24px}
+.pub-page .pub-head h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:4px 0 12px;color:var(--navy-900)}
+[data-theme="dark"] .pub-page .pub-head h1{color:var(--ink-900)}
+.pub-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#D1FAE5;color:#064E3B;font-size:13.5px;font-weight:600;line-height:1.35;max-width:100%}
+.pub-pill svg{flex:none}
+.pub-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;max-width:1120px}
+.pub-form{padding:32px}
+.pub-sec{display:flex;flex-direction:column;gap:6px;padding:28px 0;border-top:1px solid var(--border-soft)}
+.pub-form > .pub-sec:first-of-type{border-top:0;padding-top:0}
+.pub-sh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pub-sh h2{font-size:18px;margin:0;color:var(--navy-900)}
+[data-theme="dark"] .pub-sh h2,[data-theme="dark"] .pub-tips h2{color:var(--ink-900)}
+.pub-sn{flex:none;width:30px;height:30px;border-radius:50%;background:#E3ECFF;color:#1D4ED8;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.pub-row{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.pub-page .field{margin-bottom:16px;min-width:0}
+.pub-page .field label{font-size:14px;color:var(--ink-800,var(--ink-700));margin-bottom:8px}
+.pub-page .field input:not([type=file]),.pub-page .field textarea,.pub-page .field select{min-height:50px;padding:0 16px;border-radius:14px;font-size:15.5px}
+.pub-page .field textarea{padding:14px 16px;min-height:140px;line-height:1.5;resize:vertical}
+.pub-page .field input:focus-visible,.pub-page .field textarea:focus-visible,.pub-page .field select:focus-visible{outline:3px solid #BFD3FF;outline-offset:0}
+.pub-page .pub-drop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 16px;margin:0;border:2px dashed #7C9BE0;border-radius:18px;background:rgba(29,78,216,.07);text-align:center;cursor:pointer}
+.pub-page .pub-drop:hover{background:rgba(29,78,216,.12)}
+.pub-page .pub-drop:focus-within{outline:3px solid #BFD3FF}
+.pub-page .pub-drop input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0;min-height:0}
+.pub-drop b{font-size:15.5px;color:#1D4ED8}
+[data-theme="dark"] .pub-drop b{color:#8FB0FF}
+.pub-drop span{font-size:13px;color:var(--ink-600)}
+.pub-page .upload-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.pub-page .upload-preview img{width:100%;height:auto;aspect-ratio:1/1;border-radius:14px}
+.pub-actions{display:flex;justify-content:flex-end;gap:12px;padding-top:8px}
+.pub-actions .btn{min-height:52px;padding:0 26px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.pub-actions .btn-primary{min-width:240px}
+.pub-cancel{background:transparent;color:var(--ink-800,var(--ink-700));box-shadow:inset 0 0 0 1.5px var(--border)}
+.pub-tips{display:flex;flex-direction:column;gap:16px;padding:26px;position:sticky;top:calc(var(--header-h) + 20px)}
+.pub-tips h2{font-size:18px;margin:0;color:var(--navy-900)}
+.pub-tip{display:flex;gap:12px;font-size:14.5px;line-height:1.5;color:var(--ink-700)}
+.pub-tip i{flex:none;width:24px;height:24px;border-radius:50%;background:#D1FAE5;color:#065F46;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;margin-top:1px}
+.pub-note{margin:0;padding-top:16px;border-top:1px solid var(--border-soft);font-size:13.5px;line-height:1.5;color:var(--ink-600)}
+@media (max-width:1100px){
+  .pub-grid{grid-template-columns:1fr}
+  .pub-tips{position:static}
+}
+@media (max-width:640px){
+  .pub-form{padding:22px 16px}
+  .pub-row{grid-template-columns:1fr}
+  .pub-actions{flex-direction:column-reverse}
+  .pub-actions .btn,.pub-actions .btn-primary{width:100%;min-width:0}
+  .pub-page .upload-preview{grid-template-columns:repeat(2,1fr)}
+  .pub-tips{padding:22px 18px}
+}
