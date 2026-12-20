@@ -1821,3 +1821,45 @@ body:not(.is-guest) #mobileNav a[href*="register"] {
   .footer-grid{grid-template-columns:1fr 1fr;gap:28px}
   .footer-brand{grid-column:1/-1}
 }
+
+
+/* =========================================================
+   REDESIGN v2 — página Explorar
+   ========================================================= */
+.explore-hero{
+  position:relative;overflow:hidden;color:#fff;padding:64px 0 96px;
+  background:
+    radial-gradient(800px 420px at 88% 0%, rgba(220,174,44,.24), transparent 60%),
+    radial-gradient(700px 480px at 0% 100%, rgba(49,99,234,.38), transparent 60%),
+    linear-gradient(160deg,var(--navy-950) 0%, var(--navy-900) 45%, var(--navy-700) 100%);
+}
+.explore-hero h1{font-size:clamp(32px,4.6vw,50px);color:#fff;margin-bottom:12px}
+.explore-hero .lead{font-size:18px;color:#c6d1ef;max-width:560px}
+.explore-search{position:relative;max-width:760px;margin-top:30px}
+.explore-search .search-input{width:100%;min-width:0;padding:18px 24px 18px 56px;font-size:17px;border-radius:var(--radius-pill);box-shadow:0 14px 36px rgba(0,0,0,.28);border-color:transparent}
+.explore-search-icon{position:absolute;left:22px;top:50%;transform:translateY(-50%);color:var(--ink-600);pointer-events:none}
+.explore-results{padding-bottom:80px}
+.explore-bar{position:relative;z-index:2;margin-top:-36px;background:var(--surface);border:1px solid var(--border);border-radius:24px;box-shadow:0 14px 36px rgba(26,73,214,.10);padding:16px 20px}
+.explore-tabs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.explore-tabs::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;white-space:nowrap;min-height:44px;padding:0 22px;border-radius:var(--radius-pill);border:1.5px solid var(--border);background:var(--surface);font-weight:600;font-size:15px;color:var(--ink-900);transition:transform .15s ease,border-color .15s ease}
+.chip:hover{border-color:var(--blue-400);transform:translateY(-1px)}
+.chip.is-active{background:linear-gradient(135deg,var(--blue-vibrant-1),var(--blue-vibrant-2));color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(26,73,214,.30)}
+.explore-count{margin:28px 0 16px;font-size:15px;color:var(--ink-600)}
+.explore-count strong{color:var(--ink-900)}
+.explore-empty{
+  grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:64px 24px;border:2px dashed var(--border);border-radius:28px;
+  background:radial-gradient(500px 260px at 50% 0%, rgba(49,99,234,.08), transparent 70%), var(--surface);
+}
+.explore-empty h3{font-size:28px;margin-top:20px;color:var(--navy-900)}
+.explore-empty p{font-size:17px;color:var(--ink-600);max-width:460px;margin-top:8px}
+.explore-empty-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+@media (max-width:640px){
+  .explore-hero{padding:40px 0 72px}
+  .explore-bar{margin-top:-28px;padding:12px}
+  .explore-empty{padding:40px 20px}
+  .explore-empty h3{font-size:24px}
+  .explore-empty-actions{flex-direction:column;width:100%}
+  .explore-empty-actions .btn{width:100%}
+}
