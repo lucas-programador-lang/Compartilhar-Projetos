@@ -11,6 +11,7 @@
 import { auth } from "/firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
 import { onDBChange } from "/db-sync.js";
+import { enhanceUserMenu } from "/user-menu.js";
 
 (function () {
   "use strict";
@@ -51,6 +52,7 @@ import { onDBChange } from "/db-sync.js";
       const active = isSubscriptionActive(user);
       subPill.textContent = active ? "Assinatura ativa" : "Sem assinatura";
       subPill.className = "sub-pill " + (active ? "active" : "free");
+      enhanceUserMenu(user);
     }
 
     const notifBtn = qs("#notifBtn");
