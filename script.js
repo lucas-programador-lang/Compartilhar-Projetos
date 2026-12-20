@@ -1118,26 +1118,28 @@ import { uid, nowISO } from "./seed.js";
     if (search) list = list.filter((p) => p.title.toLowerCase().includes(search) || p.description.toLowerCase().includes(search));
 
     const qSuffix = params.q ? "q=" + encodeURIComponent(params.q) + "&" : "";
-    const tabsHtml = `<div class="explore-tabs" style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;">
-      <a href="#/explorar?${qSuffix}aba=todos" class="btn btn-sm ${aba === "todos" ? "btn-primary" : "btn-ghost"}">Todos</a>
-      <a href="#/explorar?${qSuffix}aba=alta" class="btn btn-sm ${aba === "alta" ? "btn-primary" : "btn-ghost"}">Em Alta</a>
-      <a href="#/explorar?${qSuffix}aba=novos" class="btn btn-sm ${aba === "novos" ? "btn-primary" : "btn-ghost"}">Novidades</a>
+    const tabsHtml = `<div class="explore-tabs">
+      <a href="#/explorar?${qSuffix}aba=todos" class="chip ${aba === "todos" ? "is-active" : ""}">Todos</a>
+      <a href="#/explorar?${qSuffix}aba=alta" class="chip ${aba === "alta" ? "is-active" : ""}">Em Alta</a>
+      <a href="#/explorar?${qSuffix}aba=novos" class="chip ${aba === "novos" ? "is-active" : ""}">Novidades</a>
     </div>`;
+    const exploreEmpty = () => `<div class="explore-empty"><svg width="132" height="104" viewBox="0 0 132 104" aria-hidden="true"><rect x="14" y="26" width="64" height="58" rx="10" fill="#FFE6A6" transform="rotate(-8 46 55)"/><rect x="38" y="14" width="64" height="58" rx="10" fill="#2447E0" opacity=".9" transform="rotate(6 70 43)"/><circle cx="92" cy="62" r="20" fill="#fff" stroke="#0B1B3F" stroke-width="5"/><path d="M107 77l16 16" stroke="#0B1B3F" stroke-width="6" stroke-linecap="round"/></svg><h3>Nenhum projeto encontrado</h3><p>Tente ajustar a busca ou limpar os filtros. Ou seja o primeiro a publicar por aqui.</p><div class="explore-empty-actions"><a href="#/explorar" class="btn btn-ghost">Limpar filtros</a><a href="#/planos" class="btn btn-gold">Publicar meu projeto</a></div></div>`;
 
     let bodyHtml;
     if (aba === "alta") {
       const sorted = list.slice().sort((a, b) => (b.views || 0) - (a.views || 0));
-      bodyHtml = `<div class="project-grid">${sorted.map(projectCard).join("") || emptyState("Nenhum projeto encontrado", "Tente ajustar a busca.")}</div>`;
+      bodyHtml = `<div class="project-grid">${sorted.map(projectCard).join("") || exploreEmpty()}</div>`;
     } else if (aba === "novos") {
       const sorted = list.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      bodyHtml = `<div class="project-grid">${sorted.map(projectCard).join("") || emptyState("Nenhum projeto encontrado", "Tente ajustar a busca.")}</div>`;
+      bodyHtml = `<div class="project-grid">${sorted.map(projectCard).join("") || exploreEmpty()}</div>`;
     } else {
       const grouped = {}; db.categories.forEach(c => grouped[c.id] = { name: c.name, projects: [] }); grouped["geral"] = { name: "Geral", projects: [] };
       list.forEach(p => { const cId = p.categoryId || "geral"; if(grouped[cId]) grouped[cId].projects.push(p); });
-      bodyHtml = Object.values(grouped).filter(g => g.projects.length > 0).map(g => `<div class="category-section" style="margin-bottom: 48px;"><h3 style="margin-bottom: 20px; border-bottom: 2px solid var(--gold-500, #d4af37); padding-bottom: 8px; display: inline-block;">${escapeHtml(g.name)}</h3><div class="project-grid">${g.projects.map(projectCard).join("")}</div></div>`).join("") || emptyState("Nenhum projeto encontrado", "Tente ajustar a busca.");
+      bodyHtml = Object.values(grouped).filter(g => g.projects.length > 0).map(g => `<div class="category-section" style="margin-bottom: 48px;"><h3 style="margin-bottom: 20px; border-bottom: 2px solid var(--gold-500, #d4af37); padding-bottom: 8px; display: inline-block;">${escapeHtml(g.name)}</h3><div class="project-grid">${g.projects.map(projectCard).join("")}</div></div>`).join("") || exploreEmpty();
     }
 
-    return `<section class="section" style="padding-top:44px"><div class="container"><div class="section-head"><div><span class="tag-label">Catálogo</span><h2>Explorar projetos</h2><p>Descubra o que criadores de todo o Brasil estão construindo agora.</p></div></div><div class="filters-bar" style="margin-bottom: 20px;"><input id="searchInput" class="search-input" type="search" placeholder="Buscar projetos por nome ou descrição…" value="${escapeHtml(params.q || "")}"></div>${tabsHtml}${bodyHtml}</div></section>`;
+    const total = list.length;
+    return `<section class="explore-hero"><div class="container"><span class="eyebrow"><span class="dot"></span> Catálogo</span><h1>Explorar projetos</h1><p class="lead">Descubra o que criadores de todo o Brasil estão construindo agora.</p><div class="explore-search"><svg class="explore-search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="searchInput" class="search-input" type="search" aria-label="Buscar projetos" placeholder="Buscar projetos por nome ou descrição…" value="${escapeHtml(params.q || "")}"></div></div></section><section class="explore-results"><div class="container"><div class="explore-bar">${tabsHtml}</div><p class="explore-count"><strong>${total} ${total === 1 ? "projeto" : "projetos"}</strong> ${total === 1 ? "encontrado" : "encontrados"}</p>${bodyHtml}</div></section>`;
   }
 
   function projectCard(p) {
