@@ -9,6 +9,7 @@ import {
   enviarMensagemSuporte, escutarChatUsuario, marcarChatLidoUser, escutarPresencaAdmin, notificarDigitacao, reabrirChatUsuario, encerrarChatUsuario, registrarVisualizacao, toggleLike, setUserPresenceOnline
 } from "./db-sync.js";
 import { uid, nowISO } from "./seed.js";
+import { enhanceUserMenu } from "./user-menu.js";
 
 (function () {
   "use strict";
@@ -544,6 +545,7 @@ import { uid, nowISO } from "./seed.js";
       else { avatarEl.style.backgroundImage = "none"; avatarEl.style.background = user.avatarColor || ""; avatarEl.textContent = initials(user.name); }
       const pill = qs("#subPill"); const active = isSubscriptionActive(user);
       pill.textContent = active ? "Assinatura ativa" : "Sem assinatura"; pill.className = "sub-pill " + (active ? "active" : "free");
+      enhanceUserMenu(user);
     }
     qsa(".main-nav a, .mobile-nav a").forEach((a) => { a.classList.toggle("active", a.getAttribute("href") === "#" + currentRoute().path); });
     refreshNotificationBell(user);
