@@ -1032,62 +1032,79 @@ import { uid, nowISO } from "./seed.js";
 
   function pastPrizesList() { return Object.values(db.rankingPrizes || {}).sort((a, b) => b.month.localeCompare(a.month) || a.category.localeCompare(b.category)).slice(0, 12); }
 
+  function rkMedal(i) { return i < 3 ? `rk-m${i + 1}` : "rk-mn"; }
+  function rkMonthLabel(m) {
+    const mt = /^(\d{4})-(\d{2})$/.exec(m || "");
+    if (!mt) return escapeHtml(m || "—");
+    const t = new Date(Number(mt[1]), Number(mt[2]) - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    return escapeHtml(t.charAt(0).toUpperCase() + t.slice(1));
+  }
+  function rkRow(row, i) {
+    const av = avatarVisual(row.user);
+    return `<tr><td class="rk-pos"><span class="rk-n ${rkMedal(i)}">${i + 1}</span></td><td><span class="pc-mini-avatar" style="${av.style}">${av.text}</span> ${escapeHtml(row.user.name)}</td><td class="rk-r">${row.count}</td></tr>`;
+  }
+  function rkPlaceholder(i) {
+    return `<tr class="rk-ph"><td class="rk-pos"><span class="rk-n ${rkMedal(i)}">${i + 1}</span></td><td><span class="rk-av"></span><span class="rk-muted">Vaga aberta</span></td><td class="rk-r rk-muted">0</td></tr>`;
+  }
+  function rkBoard(title, col, list, emptyMsg) {
+    const rows = list.map(rkRow);
+    for (let i = list.length; i < 3; i++) rows.push(rkPlaceholder(i));
+    return `<section class="rk-card"><div class="rk-hd"><h3>${title}</h3><span class="rk-tag">Mês atual</span></div><div class="table-wrap"><table class="rk-table"><thead><tr><th>Posição</th><th>Usuário</th><th class="rk-r">${col}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${list.length ? "" : `<p class="rk-empty">${emptyMsg}</p>`}</section>`;
+  }
+  function rkStat(label, value, hint) { return `<div class="rk-card rk-stat"><div class="l">${label}</div><div class="n">${value}</div><div class="h">${hint}</div></div>`; }
+
   function viewRanking() {
     const { byReferrals, byPaying } = currentMonthRanking();
     const monthLabel = new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     const prizes = pastPrizesList();
-    
     const biweekly = currentBiweeklyRanking();
     const cycleLabel = `${fmtDate(biweekly.start)} até ${fmtDate(biweekly.end)}`;
+    const dayNum = Math.min(15, Math.max(1, Math.floor((Date.now() - biweekly.start.getTime()) / 86400000) + 1));
+    const topRef = byReferrals[0], topPay = byPaying[0];
+    const trophy = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"></path></svg>`;
+
+    const winRows = prizes.map((p) => {
+      const isInd = p.category === "indicacoes";
+      return `<tr><td data-label="Mês">${rkMonthLabel(p.month)}</td><td data-label="Categoria"><span class="rk-dot ${isInd ? "rk-dot-ind" : "rk-dot-ass"}"></span>${isInd ? "Mais indicações" : "Mais assinantes"}</td><td data-label="Vencedor">${p.winnerName ? escapeHtml(p.winnerName) : "—"}</td><td data-label="Pontuação">${p.score}</td><td data-label="Prêmio"><span class="badge ${p.delivered ? "badge-success" : "badge-warning"}">${p.delivered ? "Entregue" : "Pendente"}</span></td></tr>`;
+    }).join("") || `<tr><td colspan="5" class="rk-muted rk-center">Nenhum mês fechado ainda.</td></tr>`;
+
+    const cycleList = biweekly.ranking.slice(0, 5).map((r, i) => `<li><span class="rk-n ${rkMedal(i)}">${i + 1}</span><span class="rk-nm">${escapeHtml(r.user.name)}</span><b>${r.count}</b></li>`).join("");
 
     const content = `
     <section class="section" style="padding-top:44px">
       <div class="container">
-        <!-- BLOCO MENSAL -->
-        <span class="tag-label">Ranking de indicações</span>
-        <h2 style="margin-bottom:6px">Ranking de ${escapeHtml(monthLabel)}</h2>
-        <p class="field-hint" style="margin-bottom:26px">O ranking reinicia todo mês. No fechamento, o 1º lugar de cada categoria leva o prêmio (em caso de empate, sorteio automático decide).</p>
-        
-        <div class="panel">
-          <div class="panel-head"><h3>Mais indicações</h3></div>
-          <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>Posição</th><th>Usuário</th><th>Indicações</th></tr></thead>
-            <tbody>${byReferrals.map(rankingRow).join("") || `<tr><td colspan="3" class="muted text-center">Ninguém indicou este mês ainda.</td></tr>`}</tbody>
-          </table></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Mais assinantes indicados</h3></div>
-          <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>Posição</th><th>Usuário</th><th>Assinantes</th></tr></thead>
-            <tbody>${byPaying.map(rankingRow).join("") || `<tr><td colspan="3" class="muted text-center">Ninguém converteu assinante este mês ainda.</td></tr>`}</tbody>
-          </table></div>
-        </div>
-        
-        <div class="panel">
-          <div class="panel-head"><h3>Vencedores anteriores</h3></div>
-          <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>Mês</th><th>Categoria</th><th>Vencedor</th><th>Pontuação</th><th>Prêmio</th></tr></thead>
-            <tbody>${
-              prizes.map((p) => {
-                const catLabel = p.category === "indicacoes" ? "Mais indicações" : "Mais assinantes";
-                return `<tr><td>${escapeHtml(p.month)}</td><td>${catLabel}</td><td>${p.winnerName ? escapeHtml(p.winnerName) : "—"}</td><td>${p.score}</td><td><span class="badge ${p.delivered ? "badge-success" : "badge-warning"}">${p.delivered ? "Entregue" : "Pendente"}</span></td></tr>`;
-              }).join("") || `<tr><td colspan="5" class="muted text-center">Nenhum mês fechado ainda.</td></tr>`
-            }</tbody>
-          </table></div>
-        </div>
-
-        <!-- BLOCO QUINZENAL -->
-        <div class="panel mt-4" style="border-color: var(--gold-400)">
-          <div class="panel-head">
-             <div><h3 style="color: var(--gold-600)">Evento Quinzenal 🏆</h3><p class="muted" style="font-size:13px">Ciclo atual: ${cycleLabel}</p></div>
+        <div class="rk">
+          <div>
+            <span class="tag-label">Ranking de indicações</span>
+            <h2 style="margin-bottom:6px">Ranking de ${escapeHtml(monthLabel)}</h2>
+            <p class="field-hint" style="max-width:640px">O ranking reinicia todo mês. No fechamento, o 1º lugar de cada categoria leva o prêmio (em caso de empate, sorteio automático decide).</p>
           </div>
-          <p class="field-hint" style="margin: 0 16px 16px">Quem indicar mais assinantes do <strong>Plano 4 dias</strong> bate a meta primeiro e ganha prêmios de até R$ 50 direto no Pix. Duração de 15 dias!</p>
-          <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>Posição</th><th>Usuário</th><th>Planos de 4 Dias Ativos</th></tr></thead>
-            <tbody>${biweekly.ranking.map(rankingRow).join("") || `<tr><td colspan="3" class="muted text-center">Ninguém pontuou neste ciclo ainda.</td></tr>`}</tbody>
-          </table></div>
+          <div class="rk-stats">
+            ${rkStat("Líder em indicações", topRef ? topRef.count : 0, topRef ? escapeHtml(topRef.user.name) : "Seja o primeiro a pontuar")}
+            ${rkStat("Líder em assinantes", topPay ? topPay.count : 0, topPay ? escapeHtml(topPay.user.name) : "Nenhuma conversão ainda")}
+            ${rkStat("Evento Quinzenal", `Dia ${dayNum} de 15`, `Termina em ${fmtDate(biweekly.end)}`)}
+          </div>
+          <div class="rk-main">
+            <div class="rk-col">
+              ${rkBoard("Mais indicações", "Indicações", byReferrals, "Ninguém indicou este mês ainda.")}
+              ${rkBoard("Mais assinantes indicados", "Assinantes", byPaying, "Ninguém converteu assinantes este mês ainda.")}
+            </div>
+            <aside class="rk-aside">
+              <div class="rk-ev-top">${trophy}<span>Evento Quinzenal</span></div>
+              <div class="rk-prize">até R$ 50</div><div class="rk-prize-sub">direto no Pix</div>
+              <p class="rk-ev-txt">Quem indicar mais assinantes do <strong>Plano 4 dias</strong> bate a meta primeiro e ganha prêmios de até R$ 50 direto no Pix. Duração de 15 dias.</p>
+              <div class="rk-ev-cycle">Ciclo atual: ${cycleLabel}</div>
+              <div class="rk-bar" role="progressbar" aria-valuemin="1" aria-valuemax="15" aria-valuenow="${dayNum}" aria-label="Progresso do ciclo"><div style="width:${Math.round(dayNum / 15 * 100)}%"></div></div>
+              <div class="rk-ev-cycle" style="margin-top:8px">Dia ${dayNum} de 15</div>
+              ${cycleList ? `<ul class="rk-cycle-list">${cycleList}</ul>` : `<div class="rk-ev-empty">Ninguém pontuou neste ciclo ainda.</div>`}
+              <a class="rk-cta" href="#/indicacoes">Indicar agora</a>
+            </aside>
+          </div>
+          <section class="rk-card">
+            <div class="rk-hd"><h3>Vencedores anteriores</h3></div>
+            <div class="table-wrap"><table class="rk-table rk-win"><thead><tr><th>Mês</th><th>Categoria</th><th>Vencedor</th><th>Pontuação</th><th>Prêmio</th></tr></thead><tbody>${winRows}</tbody></table></div>
+          </section>
         </div>
-
       </div>
     </section>`;
     const user = currentUser();
