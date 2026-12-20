@@ -1961,3 +1961,70 @@ body:not(.is-guest) #mobileNav a[href*="register"] {
 [data-theme="dark"] .plans-grid .plan-card:not(.featured) .plan-features li::before{background:rgba(92,133,240,.16);color:var(--blue-400)}
 [data-theme="dark"] .plans-grid .plan-card:not(.featured) .btn-plan{background:transparent;color:var(--blue-400);border-color:var(--blue-400)}
 [data-theme="dark"] .plans-grid .plan-card:not(.featured) .btn-plan:hover{background:rgba(92,133,240,.12)}
+
+/* =========================================
+   RANKING — redesign (celular + computador)
+   ========================================= */
+.rk{container-type:inline-size;display:flex;flex-direction:column;gap:24px}
+.rk-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;min-width:0}
+.rk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rk-stat .l{font-family:var(--font-display);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-600)}
+.rk-stat .n{font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1;margin:10px 0 6px;color:var(--ink-900)}
+.rk-stat .h{font-size:13.5px;color:var(--ink-600);overflow-wrap:anywhere}
+.rk-main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.rk-col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.rk-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.rk-hd h3{font-size:18px;color:var(--ink-900)}
+.rk-tag{padding:4px 10px;border-radius:999px;background:var(--blue-100);color:var(--blue-700);font-size:12px;font-weight:600}
+.rk-table{width:100%;border-collapse:collapse;font-size:14px}
+.rk-table th{text-align:left;padding:10px 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-600);border-bottom:1px solid var(--border)}
+.rk-table td{padding:12px 8px;border-bottom:1px solid var(--border-soft);color:var(--ink-900)}
+.rk-table tbody tr:hover td{background:var(--blue-50)}
+.rk-r{text-align:right}.rk-center{text-align:center}.rk-muted{color:var(--ink-600)}
+.rk-pos{width:76px}
+.rk-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-family:var(--font-display);font-size:13px;font-weight:700}
+.rk-m1{background:#fef3c7;color:#92400e}.rk-m2{background:#e2e8f0;color:#334155}.rk-m3{background:#ffe4d1;color:#9a3412}.rk-mn{background:var(--blue-100);color:var(--blue-700)}
+.rk-av{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px dashed #94a3b8;vertical-align:middle;margin-right:10px;box-sizing:border-box}
+.rk-empty{margin:16px 0 0;text-align:center;font-size:14px;color:var(--ink-600)}
+.rk-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px}
+.rk-dot-ass{background:#1d4ed8}.rk-dot-ind{background:#d97706}
+.rk-aside{background:var(--blue-600);color:#fff;border-radius:16px;padding:28px;min-width:0}
+.rk-ev-top{display:flex;align-items:center;gap:10px;color:#fde68a;font-family:var(--font-display);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.rk-prize{font-family:var(--font-display);font-size:46px;font-weight:700;line-height:1.1;margin-top:20px}
+.rk-prize-sub{font-size:15px;color:#dbe4ff;margin-top:4px}
+.rk-ev-txt{margin:20px 0 0;font-size:15px;line-height:1.5}
+.rk-ev-cycle{margin-top:22px;font-size:13px;color:#dbe4ff}
+.rk-bar{margin-top:10px;height:8px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden}
+.rk-bar div{height:100%;border-radius:999px;background:#fbbf24}
+.rk-ev-empty{margin-top:22px;padding:16px;border-radius:12px;background:rgba(255,255,255,.12);font-size:14px;text-align:center}
+.rk-cycle-list{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rk-cycle-list li{display:flex;align-items:center;gap:10px;font-size:14px}
+.rk-cycle-list .rk-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:22px;border-radius:12px;background:#fff;color:var(--blue-700);font-size:15px;font-weight:600}
+.rk-cta:hover{background:var(--blue-100)}
+/* computador: duas colunas + painel fixo */
+@container (min-width:880px){
+  .rk-main{grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+  .rk-aside{position:sticky;top:88px}
+}
+/* celular: números lado a lado, tabela de vencedores vira cartões */
+@container (max-width:560px){
+  .rk-stats{grid-template-columns:repeat(2,1fr)}
+  .rk-stat:last-child{grid-column:1/-1}
+  .rk-card{padding:20px 16px}
+  .rk-aside{padding:24px 20px}
+  .rk-prize{font-size:40px}
+}
+@container (max-width:640px){
+  .rk-win,.rk-win tbody,.rk-win tr{display:block}
+  .rk-win thead{display:none}
+  .rk-win tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--border-soft)}
+  .rk-win td{display:flex;flex-direction:column;gap:2px;padding:0;border:0}
+  .rk-win td::before{content:attr(data-label);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-600)}
+  .rk-win tbody tr:hover td{background:none}
+}
+[data-theme="dark"] .rk-card{background:linear-gradient(180deg,#131b2b,#0e1420);border-color:var(--border)}
+[data-theme="dark"] .rk-tag{background:rgba(92,133,240,.16);color:var(--blue-400)}
+[data-theme="dark"] .rk-mn{background:rgba(92,133,240,.16);color:var(--blue-400)}
+[data-theme="dark"] .rk-table tbody tr:hover td{background:rgba(92,133,240,.08)}
+[data-theme="dark"] .rk-cta{color:#14308f}
