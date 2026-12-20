@@ -1374,8 +1374,46 @@ import { uid, nowISO } from "./seed.js";
   function viewProfile() {
     const user = currentUser();
     const av = avatarVisual(user);
-    const avatarSection = `<div class="field" style="display:flex;align-items:center;gap:16px;margin-bottom:24px"><span class="avatar-circle" id="profileAvatarPreview" style="width:72px;height:72px;font-size:24px;${av.style}">${av.text}</span><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="file" id="avatarFileInput" accept="image/*" style="display:none"><button type="button" class="btn btn-sm btn-ghost" id="avatarChangeBtn">${user.avatarUrl ? "Trocar foto" : "Adicionar foto"}</button>${user.avatarUrl ? `<button type="button" class="btn btn-sm btn-danger" id="avatarRemoveBtn">Remover foto</button>` : ""}</div></div>`;
-    return `<div class="dash-shell"><nav class="dash-sidebar">${sideNav("/perfil")}</nav><div class="dash-main"><div class="dash-head"><div><h1>Meu perfil</h1><p>Gerencie suas informações pessoais.</p></div></div><div class="panel" style="max-width:560px">${avatarSection}<form id="profileForm"><div class="field"><label>Nome completo</label><input name="name" value="${escapeHtml(user.name)}" required></div><div class="field"><label>E-mail</label><input value="${escapeHtml(user.email)}" disabled></div><div class="field"><label>CPF ou CNPJ</label><input name="document" value="${escapeHtml(user.document || "")}" placeholder="Somente números" inputmode="numeric"></div><div class="field"><label>Sobre você</label><textarea name="bio" rows="3" placeholder="Fale um pouco sobre o que você cria.">${escapeHtml(user.bio || "")}</textarea></div><button class="btn btn-primary" type="submit">Salvar alterações</button></form></div><div class="panel"><div class="panel-head"><h3>Status da conta</h3></div><div class="pd-row"><span>Papel</span><span>${user.role === "admin" ? "Administrador" : "Usuário"}</span></div><div class="pd-row"><span>Assinatura</span><span>${isSubscriptionActive(user) ? "Ativa até " + fmtDate(user.subscription.expiresAt) : "Expirada / inexistente"}</span></div><div class="pd-row"><span>Membro desde</span><span>${fmtDate(user.createdAt)}</span></div></div></div></div>`;
+    const subActive = isSubscriptionActive(user);
+    const hasSub = !!(user.subscription && user.subscription.expiresAt);
+    const subChip = `<span class="pf-chip ${subActive ? "ok" : "warn"}">${subActive ? "Ativa" : hasSub ? "Expirada" : "Sem assinatura"}</span>`;
+    const subExtra = subActive ? `<span class="pf-note">até ${fmtDate(user.subscription.expiresAt)}</span>` : `<a class="pf-link" href="#/planos">${hasSub ? "Renovar" : "Ver planos"}</a>`;
+    const avatarBtns = `<input type="file" id="avatarFileInput" accept="image/*" style="display:none"><button type="button" class="btn btn-ghost" id="avatarChangeBtn">${user.avatarUrl ? "Trocar foto" : "Adicionar foto"}</button>${user.avatarUrl ? `<button type="button" class="btn btn-danger" id="avatarRemoveBtn">Remover foto</button>` : ""}`;
+    return `<div class="dash-shell"><nav class="dash-sidebar" aria-label="Menu do painel">${sideNav("/perfil")}</nav><div class="dash-main dash-v2 perfil-page"><div class="dash-head"><div><h1>Meu perfil</h1><p>Gerencie suas informações pessoais.</p></div></div>
+      <section class="panel pf-id" aria-label="Resumo da conta">
+        <div class="pf-top">
+          <span class="avatar-circle pf-avatar" id="profileAvatarPreview" style="${av.style}">${av.text}</span>
+          <div class="pf-who"><b>${escapeHtml(user.name)}</b><span>${escapeHtml(user.email)}</span></div>
+          <div class="pf-actions">${avatarBtns}</div>
+        </div>
+        <div class="pf-stats">
+          <div class="pf-stat"><small>Papel</small><b>${user.role === "admin" ? "Administrador" : "Usuário"}</b></div>
+          <div class="pf-stat"><small>Assinatura</small><b>${subChip}${subExtra}</b></div>
+          <div class="pf-stat"><small>Membro desde</small><b>${fmtDate(user.createdAt)}</b></div>
+        </div>
+      </section>
+      <form id="profileForm" class="panel pf-form">
+        <div class="pf-sec">
+          <div class="pf-sec-head"><h2>Dados pessoais</h2><p>Seu nome e e-mail de contato.</p></div>
+          <div class="pf-fields">
+            <div class="field"><label for="pfName">Nome completo</label><input id="pfName" name="name" value="${escapeHtml(user.name)}" autocomplete="name" required></div>
+            <div class="field"><label for="pfEmail">E-mail</label><input id="pfEmail" value="${escapeHtml(user.email)}" disabled><span class="pf-hint">O e-mail da conta não pode ser alterado aqui.</span></div>
+          </div>
+        </div>
+        <div class="pf-sec">
+          <div class="pf-sec-head"><h2>Documento</h2><p>CPF ou CNPJ da conta.</p></div>
+          <div class="pf-fields">
+            <div class="field"><label for="pfDoc">CPF ou CNPJ</label><input id="pfDoc" name="document" value="${escapeHtml(user.document || "")}" placeholder="Somente números" inputmode="numeric" autocomplete="off"></div>
+          </div>
+        </div>
+        <div class="pf-sec">
+          <div class="pf-sec-head"><h2>Sobre você</h2><p>Conte o que você cria. Aparece no seu perfil e nos seus projetos.</p></div>
+          <div class="pf-fields">
+            <div class="field"><label for="pfBio">Sobre você</label><textarea id="pfBio" name="bio" rows="4" placeholder="Fale um pouco sobre o que você cria.">${escapeHtml(user.bio || "")}</textarea></div>
+          </div>
+        </div>
+        <div class="pf-bar"><button type="reset" class="btn pf-cancel">Descartar</button><button class="btn btn-primary" type="submit">Salvar alterações</button></div>
+      </form></div></div>`;
   }
 
   function viewReferrals() {
