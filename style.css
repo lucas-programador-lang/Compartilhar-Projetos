@@ -2338,12 +2338,40 @@ a.sub-pill.free:hover{background:var(--blue-50);color:var(--blue-700)}
 
 @media (max-width:960px){
   .mobile-nav{padding:12px 14px 20px;gap:4px}
-  .mobile-nav a,.mobile-nav button{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 16px;border:0;border-radius:14px;font-size:16px}
-  .mobile-nav a.active{background:var(--blue-50);color:var(--blue-700);box-shadow:inset 3px 0 0 var(--gold-500)}
-  [data-theme="dark"] .mobile-nav a.active{background:rgba(47,91,255,.2);color:#fff}
-  .mobile-nav .btn-fill{justify-content:center}
   body.menu-open .hamburger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
   body.menu-open .hamburger span:nth-child(2){opacity:0}
   body.menu-open .hamburger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 }
 @media (prefers-reduced-motion:reduce){.user-menu.open{animation:none}.main-nav a,.avatar-circle{transition:none}}
+
+/* Header v2: nome da marca nunca é cortado no desktop */
+@media (min-width:961px){
+  .brand{flex:none}
+  .brand-name{overflow:visible;text-overflow:clip}
+}
+@media (min-width:961px) and (max-width:1100px){
+  .header-inner{gap:12px}
+  .main-nav{gap:2px}
+  .main-nav a{padding:0 9px;font-size:14px}
+  .header-actions,.header-user-actions{gap:8px}
+  .header-actions #themeToggle{margin-right:0 !important}
+}
+@media (min-width:961px) and (max-width:1040px){
+  .header-user-actions .sub-pill{font-size:0;gap:0;padding:0;width:34px;height:34px;justify-content:center}
+  .header-user-actions .sub-pill::before{width:10px;height:10px}
+}
+
+/* Header v2: menu mobile (precisa de !important por causa das regras #mobileNav acima) */
+@media (max-width:960px){
+  #mobileNav{padding:12px 14px 30px !important}
+  #mobileNav a:not([href*="login"]):not([href*="register"]),
+  #mobileNav button{
+    display:flex !important;align-items:center !important;gap:14px !important;
+    min-height:52px !important;padding:0 16px !important;
+    border:0 !important;border-radius:14px !important;margin:2px 0 !important;
+  }
+  #mobileNav a.active{background:#f1f5fd !important;color:#123188 !important;box-shadow:inset 3px 0 0 #dcae2c !important}
+  #mobileNav a svg{flex:none}
+}
+/* hambúrguer visível no tema escuro */
+[data-theme="dark"] .hamburger span{background:#fff}
