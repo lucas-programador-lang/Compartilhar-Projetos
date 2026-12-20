@@ -2312,3 +2312,38 @@ body:not(.is-guest) #mobileNav a[href*="register"] {
   .rf-c2{display:none}
   .rf-tab{flex:1 1 auto;justify-content:center}
 }
+
+
+/* =================== HEADER v2 (redesign) =================== */
+.site-header{box-shadow:0 8px 24px rgba(15,42,94,.06)}
+.main-nav{gap:6px}
+.main-nav a{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:12px;transition:background .15s,color .15s,box-shadow .15s}
+.main-nav a svg{flex:none;opacity:.85}
+.main-nav a:hover{background:var(--blue-50);color:var(--blue-700)}
+.main-nav a.active{background:linear-gradient(135deg,var(--blue-600),var(--blue-vibrant-1));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px rgba(26,73,214,.30)}
+.main-nav a.active::after{display:none}
+.main-nav a.active svg{opacity:1}
+[data-theme="dark"] .main-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+@media (max-width:1180px){.main-nav a svg{display:none}.main-nav a{padding:0 12px}}
+
+a.sub-pill{display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:background .15s,color .15s}
+.sub-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.sub-pill.free::before{background:var(--gold-500)}
+a.sub-pill.free:hover{background:var(--blue-50);color:var(--blue-700)}
+.avatar-circle{border:0;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--gold-vibrant-1);transition:transform .15s}
+.avatar-btn:hover .avatar-circle{transform:scale(1.05)}
+.user-menu{border-radius:16px;padding:8px;box-shadow:0 18px 48px rgba(15,42,94,.18)}
+.user-menu.open{animation:menuIn .16s ease-out}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+@media (max-width:960px){
+  .mobile-nav{padding:12px 14px 20px;gap:4px}
+  .mobile-nav a,.mobile-nav button{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 16px;border:0;border-radius:14px;font-size:16px}
+  .mobile-nav a.active{background:var(--blue-50);color:var(--blue-700);box-shadow:inset 3px 0 0 var(--gold-500)}
+  [data-theme="dark"] .mobile-nav a.active{background:rgba(47,91,255,.2);color:#fff}
+  .mobile-nav .btn-fill{justify-content:center}
+  body.menu-open .hamburger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  body.menu-open .hamburger span:nth-child(2){opacity:0}
+  body.menu-open .hamburger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+}
+@media (prefers-reduced-motion:reduce){.user-menu.open{animation:none}.main-nav a,.avatar-circle{transition:none}}
