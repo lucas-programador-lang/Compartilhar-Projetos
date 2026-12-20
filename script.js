@@ -1112,8 +1112,17 @@ import { uid, nowISO } from "./seed.js";
   }
 
   function sideNav(active) {
-    const items = [ ["/painel", "Visão geral"], ["/publicar", "Publicar"], ["/perfil", "Meu perfil"], ["/indicacoes", "Indicações"], ["/ranking", "Ranking"], ["/planos", "Assinatura"], ["/comunidade", "Comunidade"] ];
-    return `<div class="side-title">Meu painel</div>${items.map(([p, l]) => `<a class="side-link ${p === active ? "active" : ""}" href="#${p}">${l}</a>`).join("")}`;
+    const ic = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const items = [
+      ["/painel", "Visão geral", ic('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>')],
+      ["/publicar", "Publicar", ic('<path d="M12 5v14M5 12h14"/>')],
+      ["/perfil", "Meu perfil", ic('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')],
+      ["/indicacoes", "Indicações", ic('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-3 0-5-1-5-3s3-2 5 3c2-5 5-4 5-3s-2 3-5 3"/>')],
+      ["/ranking", "Ranking", ic('<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 14v4M8 21h8"/>')],
+      ["/planos", "Assinatura", ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>')],
+      ["/comunidade", "Comunidade", ic('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>')]
+    ];
+    return `<div class="side-title">Meu painel</div>${items.map(([p, l, i]) => `<a class="side-link ${p === active ? "active" : ""}" href="#${p}" ${p === active ? 'aria-current="page"' : ""}>${i}<span>${l}</span></a>`).join("")}`;
   }
 
   function viewHome() {
@@ -1325,7 +1334,24 @@ import { uid, nowISO } from "./seed.js";
        const topNotifs = allNotifications.slice(0, 5); const hasMore = allNotifications.length > 5;
        notifHtml = `<div class="panel" id="notificationsSection" style="margin-bottom:22px"><div class="panel-head"><div style="display:flex;align-items:center;gap:8px"><h3>Notificações</h3>${unreadCount > 0 ? `<span class="badge badge-danger">${unreadCount} não lida(s)</span>` : ""}</div>${unreadCount > 0 ? `<button class="btn btn-sm btn-ghost" id="markAllReadBtn">Marcar todas como lidas ✓</button>` : ""}</div><div id="notifListContainer">${topNotifs.map(notificationCard).join("")}</div>${hasMore ? `<button class="btn btn-sm btn-ghost btn-block mt-2" id="showAllNotifsBtn">Ver todas as ${allNotifications.length} notificações</button>` : ""}<div id="allNotifsContainer" style="display:none">${allNotifications.slice(5).map(notificationCard).join("")}</div></div>`;
     }
-    return `<div class="dash-shell"><nav class="dash-sidebar">${sideNav("/painel")}</nav><div class="dash-main"><div class="dash-head"><div><h1 style="word-break:break-word;">Olá, ${escapeHtml(user.name.split(" ")[0])}</h1><p>Aqui está um resumo da sua conta em Compartilhar Projetos.</p></div><a href="#/publicar" class="btn btn-gold" style="white-space:nowrap">+ Publicar projeto</a></div>${notifHtml}<div class="stat-grid"><div class="stat-card"><div class="stat-label">Status da assinatura</div><div class="stat-value" style="font-size:16px">${user.role === "admin" ? `<span class="badge badge-blue">Administrador</span>` : active ? `<span class="badge badge-success">Ativa</span>` : `<span class="badge badge-danger">Expirada</span>`}</div></div><div class="stat-card"><div class="stat-label">Projetos publicados</div><div class="stat-value">${myProjects.filter((p) => p.status === "published").length}</div></div><div class="stat-card gold"><div class="stat-label">Comissões disponíveis</div><div class="stat-value">${fmtBRL(availableCommission(user.id))}</div></div><div class="stat-card"><div class="stat-label">Indicações</div><div class="stat-value">${db.referrals.filter((r) => r.referrerId === user.id).length}</div></div></div><div class="panel"><div class="panel-head"><h3>Seus projetos</h3><a href="#/publicar" class="link">Publicar novo →</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Projeto</th><th>Categoria</th><th>Status</th><th>Ações</th></tr></thead><tbody>${myProjects.map((p) => { 
+    const pubCount = myProjects.filter((p) => p.status === "published").length;
+    const pendingCount = myProjects.filter((p) => p.status !== "published" && p.status !== "rejected").length;
+    const rejectedProj = myProjects.find((p) => p.status === "rejected");
+    const refCount = db.referrals.filter((r) => r.referrerId === user.id).length;
+    const commissionTxt = fmtBRL(availableCommission(user.id));
+    const subUntil = user.subscription && user.subscription.expiresAt ? fmtDate(user.subscription.expiresAt) : "";
+    const nsSteps = [];
+    if (rejectedProj) nsSteps.push({ warn: true, html: `<strong>Corrija o projeto “${escapeHtml(rejectedProj.title)}”.</strong> Ele não foi aprovado. Veja o motivo nas notificações e publique novamente.`, btn: `<a class="ns-btn" href="#/publicar?edit=${rejectedProj.id}">Publicar novamente</a>` });
+    if (!active && user.role !== "admin") nsSteps.push({ warn: true, html: `<strong>Renove a sua assinatura.</strong> Ela expirou. Renove para voltar a publicar projetos.`, btn: `<a class="ns-btn" href="#/planos">Ver planos</a>` });
+    if (pendingCount > 0) nsSteps.push({ html: `<strong>Aguarde a aprovação.</strong> Você tem ${pendingCount} ${pendingCount === 1 ? "projeto" : "projetos"} em revisão.` });
+    if (pubCount === 0 && !rejectedProj && pendingCount === 0) nsSteps.push({ html: `<strong>Publique o seu primeiro projeto.</strong> Você ainda não publicou nenhum projeto.`, btn: `<a class="ns-btn ns-btn-solid" href="#/publicar">Publicar</a>` });
+    nsSteps.push({ html: `<strong>Acompanhe suas indicações.</strong> Você tem ${refCount} ${refCount === 1 ? "indicação" : "indicações"} e comissões disponíveis de ${commissionTxt}.`, btn: `<a class="ns-btn" href="#/indicacoes">Ver indicações</a>` });
+    const nextStepsHtml = `<section class="panel next-steps" aria-labelledby="nsTitle"><div class="panel-head"><h3 id="nsTitle">Seus próximos passos</h3></div><ol class="ns-list">${nsSteps.map((st, i) => `<li class="ns-item ${st.warn ? "warn" : ""}"><span class="ns-num" aria-hidden="true">${i + 1}</span><div class="ns-text">${st.html}</div>${st.btn || ""}</li>`).join("")}</ol></section>`;
+    const statusCard = user.role === "admin"
+      ? { v: "Administrador", h: "Acesso completo à plataforma" }
+      : active ? { v: "Ativa", h: subUntil ? `Válida até ${subUntil}` : "Assinatura em dia" }
+      : { v: "Expirada", h: `<a href="#/planos">Renovar plano →</a>` };
+    return `<div class="dash-shell"><nav class="dash-sidebar" aria-label="Menu do painel">${sideNav("/painel")}</nav><div class="dash-main dash-v2"><div class="dash-head"><div><h1>Olá, ${escapeHtml(user.name.split(" ")[0])}</h1><p>Aqui está um resumo da sua conta em Compartilhar Projetos.</p></div><a href="#/publicar" class="btn btn-gold dash-cta">+ Publicar projeto</a></div><div class="stat-grid"><div class="stat-card sc-blue"><div class="stat-label">Indicações</div><div class="stat-value">${refCount}</div><a class="stat-hint" href="#/indicacoes">Ver indicações →</a></div><div class="stat-card sc-gold"><div class="stat-label">Comissões disponíveis</div><div class="stat-value">${commissionTxt}</div><a class="stat-hint" href="#/indicacoes">Solicitar saque →</a></div><div class="stat-card sc-dark"><div class="stat-label">Projetos publicados</div><div class="stat-value">${pubCount}</div><a class="stat-hint" href="#/publicar">Publicar novo →</a></div><div class="stat-card sc-mint"><div class="stat-label">Status da assinatura</div><div class="stat-value stat-value--text">${statusCard.v}</div><div class="stat-hint">${statusCard.h}</div></div></div>${nextStepsHtml}${notifHtml}<div class="panel"><div class="panel-head"><h3>Seus projetos</h3><a href="#/publicar" class="link">Publicar novo →</a></div><div class="table-wrap"><table class="data-table data-table--cards"><thead><tr><th>Projeto</th><th>Categoria</th><th>Status</th><th>Ações</th></tr></thead><tbody>${myProjects.map((p) => { 
       let badge = ''; let action = `<a href="#/projeto/${p.id}" class="link">Acessar ↗</a>`; 
       if (p.status === 'published') { 
         badge = '<span class="badge badge-success">Aprovado</span>'; 
@@ -1337,7 +1363,7 @@ import { uid, nowISO } from "./seed.js";
         badge = '<span class="badge badge-warning">Em Revisão</span>'; 
         action = `<span class="muted">Aguardando aprovação...</span>`; 
       } 
-      return `<tr><td><strong>${escapeHtml(p.title)}</strong></td><td>${escapeHtml(categoryName(p.categoryId))}</td><td>${badge}</td><td>${action}</td></tr>`; 
+      return `<tr><td data-label="Projeto"><strong>${escapeHtml(p.title)}</strong></td><td data-label="Categoria">${escapeHtml(categoryName(p.categoryId))}</td><td data-label="Status">${badge}</td><td data-label="Ações">${action}</td></tr>`; 
     }).join("") || `<tr><td colspan="4" class="muted text-center">Você ainda não publicou nenhum projeto.</td></tr>`}</tbody></table></div></div>${!active && user.role !== "admin" ? `<div class="panel" style="border-color:var(--gold-400)"><div class="panel-head"><h3>Sua assinatura expirou</h3></div><p class="muted">Renove seu plano para voltar a publicar novos projetos.</p><a href="#/planos" class="btn btn-gold mt-2">Ver planos</a></div>` : ""}</div></div>`;
   }
 
