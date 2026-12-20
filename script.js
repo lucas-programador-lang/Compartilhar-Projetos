@@ -1460,12 +1460,69 @@ import { enhanceUserMenu } from "./user-menu.js";
     if (!user) {
       contentHtml = `<div class="panel text-center"><p class="muted">Você precisa entrar na sua conta para avaliar a plataforma.</p><a href="login.html?redirect=avaliar" class="btn btn-gold btn-sm mt-2">Entrar na conta</a></div>`;
     } else if (userReview) {
-      contentHtml = `<div class="panel text-center" style="border-color: var(--green-700); padding: 40px 20px;"><div style="font-size: 48px; margin-bottom: 16px;">🎉</div><h3 style="color: var(--text-main); margin-bottom: 8px;">Avaliação recebida!</h3><p style="color: var(--green-700); font-weight: 600; font-size: 16px; margin: 0;">✓ Você já avaliou a plataforma.</p><div style="margin-top: 16px; display: inline-flex; gap: 4px;">${getStarSvg(24, userReview.overallRating >= 1)}${getStarSvg(24, userReview.overallRating >= 2)}${getStarSvg(24, userReview.overallRating >= 3)}${getStarSvg(24, userReview.overallRating >= 4)}${getStarSvg(24, userReview.overallRating >= 5)}</div><p class="muted" style="margin-top: 24px;">Obrigado por ajudar a construir um Compartilhar Projetos melhor!</p><a href="#/" class="btn btn-primary mt-3">Voltar ao início</a></div>`;
+      const prNota = Math.max(0, Math.min(5, Math.round(Number(userReview.overallRating) || 0)));
+      const prStar = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${on ? "#ffd257" : "none"}" stroke="${on ? "#ffd257" : "rgba(255,255,255,.55)"}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4L2.7 9.6l6.45-.9z"/></svg>`;
+      const prStars = [1, 2, 3, 4, 5].map((n) => prStar(n <= prNota)).join("");
+      contentHtml = `<style>
+.pr-card{display:flex;align-items:stretch;border-radius:28px;overflow:hidden;background:var(--surface);box-shadow:0 30px 60px -28px rgba(15,36,86,.4),0 2px 8px rgba(15,36,86,.06)}
+.pr-score{width:380px;flex:none;box-sizing:border-box;position:relative;overflow:hidden;background:#1a49d6;padding:40px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.pr-deco{position:absolute;left:0;top:0;width:100%;height:100%}
+.pr-label{position:relative;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffd257}
+.pr-num{position:relative;display:flex;align-items:baseline;gap:6px;color:#fff;font-family:var(--font-display)}
+.pr-num b{font-size:120px;font-weight:800;line-height:1}
+.pr-num span{font-size:32px;font-weight:600;opacity:.8}
+.pr-stars{position:relative;display:flex;gap:6px}
+.pr-stars svg{width:32px;height:32px;flex:none}
+.pr-body{flex:1;min-width:0;box-sizing:border-box;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left}
+.pr-badge{width:60px;height:60px;border-radius:50%;background:#ffd257;display:flex;align-items:center;justify-content:center;flex:none}
+.pr-title{margin:22px 0 12px;font-family:var(--font-display);font-weight:800;font-size:34px;letter-spacing:-.02em;line-height:1.15;color:var(--ink-900)}
+.pr-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--success-bg);color:#0a6b47;font-size:14px;font-weight:600}
+.pr-text{margin:20px 0 0;max-width:420px;font-size:16px;line-height:1.6;color:var(--ink-600)}
+.pr-actions{margin-top:28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pr-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 28px;box-sizing:border-box;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:filter .15s,background .15s}
+.pr-btn-main{background:#1a49d6;color:#fff;box-shadow:0 12px 24px -10px rgba(26,73,214,.6)}
+.pr-btn-main:hover{filter:brightness(1.08)}
+.pr-btn-ghost{border:1px solid var(--border);background:var(--surface);color:var(--blue-700)}
+.pr-btn-ghost:hover{background:var(--blue-50)}
+[data-theme="dark"] .pr-chip{color:#5fe0b0}
+@media (max-width:720px){
+  .pr-card{flex-direction:column;border-radius:24px}
+  .pr-score{width:auto;padding:22px;min-height:128px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"num label" "num stars";align-items:center;column-gap:12px;row-gap:8px}
+  .pr-num{grid-area:num;gap:4px}.pr-num b{font-size:76px}.pr-num span{font-size:22px}
+  .pr-label{grid-area:label;justify-self:end;font-size:11px}
+  .pr-stars{grid-area:stars;justify-self:end;gap:3px}.pr-stars svg{width:24px;height:24px}
+  .pr-body{padding:26px 22px 24px}
+  .pr-badge{width:52px;height:52px}
+  .pr-title{font-size:25px;margin:18px 0 10px}
+  .pr-chip{font-size:13.5px}
+  .pr-text{font-size:15px;margin-top:16px;max-width:none}
+  .pr-actions{margin-top:22px;width:100%;flex-direction:column;align-items:stretch;gap:10px}
+  .pr-btn{height:52px;font-size:15.5px;width:100%}
+}
+</style>
+<div class="pr-card">
+  <div class="pr-score">
+    <svg class="pr-deco" viewBox="0 0 380 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="330" cy="50" r="90" fill="#2f5bff"/><circle cx="30" cy="390" r="70" fill="#123188"/><rect x="285" y="320" width="26" height="26" rx="5" fill="#ffd257" transform="rotate(18 298 333)"/><rect x="46" y="60" width="16" height="16" rx="3" fill="#ffd257" transform="rotate(-14 54 68)"/></svg>
+    <span class="pr-label">Sua nota</span>
+    <div class="pr-num"><b>${prNota}</b><span>/ 5</span></div>
+    <div class="pr-stars" role="img" aria-label="Nota ${prNota} de 5">${prStars}</div>
+  </div>
+  <div class="pr-body">
+    <span class="pr-badge"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#081736" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <h3 class="pr-title">Avaliação recebida!</h3>
+    <span class="pr-chip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Você já avaliou a plataforma</span>
+    <p class="pr-text">Obrigado por ajudar a construir um Compartilhar Projetos melhor!</p>
+    <div class="pr-actions">
+      <a href="#/" class="pr-btn pr-btn-main">Voltar ao início<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#/explorar" class="pr-btn pr-btn-ghost">Explorar projetos</a>
+    </div>
+  </div>
+</div>`;
     } else {
       contentHtml = `<form id="platformReviewForm" class="panel"><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">1. Como você avalia sua experiência geral?</label><div id="platformRatingStars" style="display: flex; gap: 12px; cursor: pointer; margin-top: 12px;"><span data-val="1">${getStarSvg(36, false)}</span><span data-val="2">${getStarSvg(36, false)}</span><span data-val="3">${getStarSvg(36, false)}</span><span data-val="4">${getStarSvg(36, false)}</span><span data-val="5">${getStarSvg(36, false)}</span></div><input type="hidden" name="overallRating" id="overallRatingVal" value="0" required></div><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">2. Quão fácil é publicar e explorar projetos?</label><select name="usabilityScore" required style="margin-top: 12px; width: 100%; padding: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-main); font-size: 15px;"><option value="" style="color: #000;">Selecione...</option><option value="very_easy" style="color: #000;">Muito fácil</option><option value="easy" style="color: #000;">Fácil</option><option value="neutral" style="color: #000;">Razoável</option><option value="hard" style="color: #000;">Difícil</option><option value="very_hard" style="color: #000;">Muito difícil</option></select></div><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">3. Você recomendaria a plataforma para outros desenvolvedores e designers?</label><div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px;"><label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; color: var(--text-main); font-size: 15px;"><input type="radio" name="wouldRecommend" value="yes" required style="width: 20px; height: 20px; accent-color: var(--gold-500);"> Sim</label><label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; color: var(--text-main); font-size: 15px;"><input type="radio" name="wouldRecommend" value="maybe" style="width: 20px; height: 20px; accent-color: var(--gold-500);"> Talvez</label><label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; color: var(--text-main); font-size: 15px;"><input type="radio" name="wouldRecommend" value="no" style="width: 20px; height: 20px; accent-color: var(--gold-500);"> Não</label></div></div><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">4. O que podemos melhorar?</label><textarea name="feedbackText" rows="4" placeholder="Deixe sugestões de novas funcionalidades, críticas ou elogios..." style="margin-top: 12px; width: 100%; padding: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-main); font-family: inherit; font-size: 15px; resize: vertical;"></textarea></div><div class="field-error" id="platformReviewError" style="display: none; margin-bottom: 16px;"></div><button type="submit" class="btn btn-gold btn-block" style="padding: 16px; font-size: 16px; font-weight: 600;">Enviar Avaliação</button></form>`;
     }
 
-    return `<section class="section" style="padding-top: 52px; max-width: 680px; margin: 0 auto;"><div class="container"><span class="tag-label">Feedback</span><h2 style="margin-bottom: 6px;">Avalie a Plataforma</h2><p class="muted" style="margin-bottom: 32px;">Sua opinião ajuda a melhorar o Compartilhar Projetos para toda a comunidade de criadores.</p>${contentHtml}</div></section>`;
+    return `<section class="section" style="padding-top: 52px; max-width: ${user && userReview ? "1040px" : "680px"}; margin: 0 auto;"><div class="container"><span class="tag-label">Feedback</span><h2 style="margin-bottom: 6px;">Avalie a Plataforma</h2><p class="muted" style="margin-bottom: 32px;">Sua opinião ajuda a melhorar o Compartilhar Projetos para toda a comunidade de criadores.</p>${contentHtml}</div></section>`;
   }
 
   // =========================================================
