@@ -85,6 +85,7 @@ import { enhanceUserMenu } from "./user-menu.js";
   function categoryName(id) { const c = db.categories.find((c) => c.id === id); return c ? c.name : "Geral"; }
   function userById(id) { return (db.publicProfiles || []).find((u) => u.id === id); }
   function getStarSvg(size, isFull) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${isFull ? '#facc15' : 'none'}" stroke="${isFull ? '#facc15' : '#475569'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`; }
+  function getPfStarSvg(isFull) { return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${isFull ? "#ffd257" : "none"}" stroke="${isFull ? "#ffd257" : "rgba(255,255,255,.6)"}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4L2.7 9.6l6.45-.9z"/></svg>`; }
   function fileToDataURL(file) { return new Promise((res, rej) => { const reader = new FileReader(); reader.onload = () => res(reader.result); reader.onerror = rej; reader.readAsDataURL(file); }); }
   // Versão com compressão para fotos do chat de suporte: redimensiona
   // para no máximo 1280px no lado maior e reexporta como JPEG a 70% de
@@ -1455,15 +1456,7 @@ import { enhanceUserMenu } from "./user-menu.js";
     const user = currentUser();
     const platformReviews = (db && db.platformReviews) ? db.platformReviews : [];
     const userReview = user ? platformReviews.find(r => r.userId === user.id) : null;
-    let contentHtml = "";
-
-    if (!user) {
-      contentHtml = `<div class="panel text-center"><p class="muted">Você precisa entrar na sua conta para avaliar a plataforma.</p><a href="login.html?redirect=avaliar" class="btn btn-gold btn-sm mt-2">Entrar na conta</a></div>`;
-    } else if (userReview) {
-      const prNota = Math.max(0, Math.min(5, Math.round(Number(userReview.overallRating) || 0)));
-      const prStar = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${on ? "#ffd257" : "none"}" stroke="${on ? "#ffd257" : "rgba(255,255,255,.55)"}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4L2.7 9.6l6.45-.9z"/></svg>`;
-      const prStars = [1, 2, 3, 4, 5].map((n) => prStar(n <= prNota)).join("");
-      contentHtml = `<style>
+    const prCss = `<style>
 .pr-card{display:flex;align-items:stretch;border-radius:28px;overflow:hidden;background:var(--surface);box-shadow:0 30px 60px -28px rgba(15,36,86,.4),0 2px 8px rgba(15,36,86,.06)}
 .pr-score{width:380px;flex:none;box-sizing:border-box;position:relative;overflow:hidden;background:#1a49d6;padding:40px;display:flex;flex-direction:column;justify-content:center;gap:14px}
 .pr-deco{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -1499,7 +1492,49 @@ import { enhanceUserMenu } from "./user-menu.js";
   .pr-actions{margin-top:22px;width:100%;flex-direction:column;align-items:stretch;gap:10px}
   .pr-btn{height:52px;font-size:15.5px;width:100%}
 }
-</style>
+
+.pf-score{gap:12px}
+.pf-q1{position:relative;margin:0;color:#fff;font-size:17px;font-weight:600;line-height:1.4;max-width:300px}
+.pf-pick{gap:8px}
+.pf-pick span{display:block;line-height:0;cursor:pointer;border-radius:10px;padding:2px;transition:transform .12s}
+.pf-pick span:hover{transform:scale(1.12)}
+.pf-pick span:focus-visible{outline:2px solid #ffd257;outline-offset:2px}
+.pf-pick svg{width:38px;height:38px;display:block}
+.pf-ratingtext{position:relative;color:#fff;font-weight:600;font-size:15px;opacity:.92}
+.pf-body{align-items:stretch;justify-content:flex-start;gap:26px;padding:40px 48px}
+.pf-field{display:flex;flex-direction:column;gap:10px;margin:0}
+.pf-q{font-size:15.5px;font-weight:600;color:var(--ink-900);line-height:1.4}
+.pf-select,.pf-area{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-alt);color:var(--ink-900);font-family:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s}
+.pf-area{resize:vertical;min-height:110px;line-height:1.5}
+.pf-select:focus,.pf-area:focus{outline:none;border-color:#1a49d6;box-shadow:0 0 0 3px rgba(26,73,214,.18)}
+.pf-opts{display:flex;flex-wrap:wrap;gap:10px}
+.pf-opt{position:relative;display:inline-flex}
+.pf-opt input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pf-opt span{display:inline-flex;align-items:center;justify-content:center;min-width:96px;height:46px;padding:0 22px;box-sizing:border-box;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-700);font-weight:600;font-size:15px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.pf-opt:hover span{background:var(--blue-50)}
+.pf-opt input:checked+span{background:#1a49d6;border-color:#1a49d6;color:#fff}
+.pf-opt input:focus-visible+span{outline:2px solid #1a49d6;outline-offset:2px}
+.pf-submit{width:100%;height:54px;font-size:16px;border:none;cursor:pointer;font-family:inherit}
+.pf-submit:disabled{opacity:.6;cursor:not-allowed;filter:none}
+.pf-card .field-error{margin:0}
+[data-theme="dark"] .pf-card .field-error{color:#ff9b8f}
+@media (max-width:720px){
+  .pr-score.pf-score{display:flex;flex-direction:column;align-items:stretch;padding:22px;gap:10px}
+  .pf-score .pr-num b{font-size:64px}
+  .pf-pick{gap:6px}.pf-pick svg{width:40px;height:40px}
+  .pf-body{padding:24px 22px;gap:22px}
+  .pf-opt{flex:1 1 0}.pf-opt span{width:100%;min-width:0;padding:0 12px}
+}
+</style>`;
+    let contentHtml = "";
+
+    if (!user) {
+      contentHtml = `<div class="panel text-center"><p class="muted">Você precisa entrar na sua conta para avaliar a plataforma.</p><a href="login.html?redirect=avaliar" class="btn btn-gold btn-sm mt-2">Entrar na conta</a></div>`;
+    } else if (userReview) {
+      const prNota = Math.max(0, Math.min(5, Math.round(Number(userReview.overallRating) || 0)));
+      const prStar = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${on ? "#ffd257" : "none"}" stroke="${on ? "#ffd257" : "rgba(255,255,255,.55)"}" stroke-width="1.4" stroke-linejoin="round"><path d="M12 2.8l2.85 5.9 6.45.9-4.7 4.5 1.15 6.4L12 17.4l-5.75 3.1 1.15-6.4L2.7 9.6l6.45-.9z"/></svg>`;
+      const prStars = [1, 2, 3, 4, 5].map((n) => prStar(n <= prNota)).join("");
+      contentHtml = `${prCss}
 <div class="pr-card">
   <div class="pr-score">
     <svg class="pr-deco" viewBox="0 0 380 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="330" cy="50" r="90" fill="#2f5bff"/><circle cx="30" cy="390" r="70" fill="#123188"/><rect x="285" y="320" width="26" height="26" rx="5" fill="#ffd257" transform="rotate(18 298 333)"/><rect x="46" y="60" width="16" height="16" rx="3" fill="#ffd257" transform="rotate(-14 54 68)"/></svg>
@@ -1519,10 +1554,31 @@ import { enhanceUserMenu } from "./user-menu.js";
   </div>
 </div>`;
     } else {
-      contentHtml = `<form id="platformReviewForm" class="panel"><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">1. Como você avalia sua experiência geral?</label><div id="platformRatingStars" style="display: flex; gap: 12px; cursor: pointer; margin-top: 12px;"><span data-val="1">${getStarSvg(36, false)}</span><span data-val="2">${getStarSvg(36, false)}</span><span data-val="3">${getStarSvg(36, false)}</span><span data-val="4">${getStarSvg(36, false)}</span><span data-val="5">${getStarSvg(36, false)}</span></div><input type="hidden" name="overallRating" id="overallRatingVal" value="0" required></div><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">2. Quão fácil é publicar e explorar projetos?</label><select name="usabilityScore" required style="margin-top: 12px; width: 100%; padding: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-main); font-size: 15px;"><option value="" style="color: #000;">Selecione...</option><option value="very_easy" style="color: #000;">Muito fácil</option><option value="easy" style="color: #000;">Fácil</option><option value="neutral" style="color: #000;">Razoável</option><option value="hard" style="color: #000;">Difícil</option><option value="very_hard" style="color: #000;">Muito difícil</option></select></div><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">3. Você recomendaria a plataforma para outros desenvolvedores e designers?</label><div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px;"><label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; color: var(--text-main); font-size: 15px;"><input type="radio" name="wouldRecommend" value="yes" required style="width: 20px; height: 20px; accent-color: var(--gold-500);"> Sim</label><label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; color: var(--text-main); font-size: 15px;"><input type="radio" name="wouldRecommend" value="maybe" style="width: 20px; height: 20px; accent-color: var(--gold-500);"> Talvez</label><label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; color: var(--text-main); font-size: 15px;"><input type="radio" name="wouldRecommend" value="no" style="width: 20px; height: 20px; accent-color: var(--gold-500);"> Não</label></div></div><div class="field" style="margin-bottom: 32px;"><label style="font-size: 15.5px; font-weight: 600; color: var(--text-main);">4. O que podemos melhorar?</label><textarea name="feedbackText" rows="4" placeholder="Deixe sugestões de novas funcionalidades, críticas ou elogios..." style="margin-top: 12px; width: 100%; padding: 14px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text-main); font-family: inherit; font-size: 15px; resize: vertical;"></textarea></div><div class="field-error" id="platformReviewError" style="display: none; margin-bottom: 16px;"></div><button type="submit" class="btn btn-gold btn-block" style="padding: 16px; font-size: 16px; font-weight: 600;">Enviar Avaliação</button></form>`;
+      contentHtml = `${prCss}
+<form id="platformReviewForm" class="pr-card pf-card">
+  <div class="pr-score pf-score">
+    <svg class="pr-deco" viewBox="0 0 380 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="330" cy="50" r="90" fill="#2f5bff"/><circle cx="30" cy="390" r="70" fill="#123188"/><rect x="285" y="320" width="26" height="26" rx="5" fill="#ffd257" transform="rotate(18 298 333)"/><rect x="46" y="60" width="16" height="16" rx="3" fill="#ffd257" transform="rotate(-14 54 68)"/></svg>
+    <span class="pr-label">Sua nota</span>
+    <p class="pf-q1">1. Como você avalia sua experiência geral?</p>
+    <div class="pr-num"><b id="platformRatingNum">0</b><span>/ 5</span></div>
+    <div id="platformRatingStars" class="pr-stars pf-pick" role="group" aria-label="Escolha de 1 a 5 estrelas">${[1, 2, 3, 4, 5].map((n) => `<span data-val="${n}" role="button" tabindex="0" aria-label="${n} ${n === 1 ? "estrela" : "estrelas"}">${getPfStarSvg(false)}</span>`).join("")}</div>
+    <input type="hidden" name="overallRating" id="overallRatingVal" value="0" required>
+    <span class="pf-ratingtext" id="platformRatingText" aria-live="polite">Toque nas estrelas</span>
+  </div>
+  <div class="pr-body pf-body">
+    <div class="pf-field"><label class="pf-q" for="pfUsability">2. Quão fácil é publicar e explorar projetos?</label>
+      <select class="pf-select" id="pfUsability" name="usabilityScore" required><option value="">Selecione...</option><option value="very_easy">Muito fácil</option><option value="easy">Fácil</option><option value="neutral">Razoável</option><option value="hard">Difícil</option><option value="very_hard">Muito difícil</option></select></div>
+    <div class="pf-field"><div class="pf-q" id="pfRecLabel">3. Você recomendaria a plataforma para outros desenvolvedores e designers?</div>
+      <div class="pf-opts" role="radiogroup" aria-labelledby="pfRecLabel"><label class="pf-opt"><input type="radio" name="wouldRecommend" value="yes" required><span>Sim</span></label><label class="pf-opt"><input type="radio" name="wouldRecommend" value="maybe"><span>Talvez</span></label><label class="pf-opt"><input type="radio" name="wouldRecommend" value="no"><span>Não</span></label></div></div>
+    <div class="pf-field"><label class="pf-q" for="pfText">4. O que podemos melhorar?</label>
+      <textarea class="pf-area" id="pfText" name="feedbackText" rows="4" placeholder="Deixe sugestões de novas funcionalidades, críticas ou elogios..."></textarea></div>
+    <div class="field-error" id="platformReviewError" style="display: none;"></div>
+    <button type="submit" class="pr-btn pr-btn-main pf-submit">Enviar Avaliação</button>
+  </div>
+</form>`;
     }
 
-    return `<section class="section" style="padding-top: 52px; max-width: ${user && userReview ? "1040px" : "680px"}; margin: 0 auto;"><div class="container"><span class="tag-label">Feedback</span><h2 style="margin-bottom: 6px;">Avalie a Plataforma</h2><p class="muted" style="margin-bottom: 32px;">Sua opinião ajuda a melhorar o Compartilhar Projetos para toda a comunidade de criadores.</p>${contentHtml}</div></section>`;
+    return `<section class="section" style="padding-top: 52px; max-width: ${user ? "1040px" : "680px"}; margin: 0 auto;"><div class="container"><span class="tag-label">Feedback</span><h2 style="margin-bottom: 6px;">Avalie a Plataforma</h2><p class="muted" style="margin-bottom: 32px;">Sua opinião ajuda a melhorar o Compartilhar Projetos para toda a comunidade de criadores.</p>${contentHtml}</div></section>`;
   }
 
   // =========================================================
@@ -1677,12 +1733,18 @@ import { enhanceUserMenu } from "./user-menu.js";
       const platformStars = qsa("#platformRatingStars span");
       const platformRatingInput = qs("#overallRatingVal");
 
+      const platformRatingNum = qs("#platformRatingNum");
+      const platformRatingText = qs("#platformRatingText");
+      const ratingWords = ["Toque nas estrelas", "Ruim", "Regular", "Bom", "Muito bom", "Excelente"];
       platformStars.forEach(star => {
         star.addEventListener("click", () => {
           const val = parseInt(star.getAttribute("data-val"));
           platformRatingInput.value = val;
-          platformStars.forEach(s => { const isFull = parseInt(s.getAttribute("data-val")) <= val; s.innerHTML = getStarSvg(32, isFull); });
+          if (platformRatingNum) platformRatingNum.textContent = val;
+          if (platformRatingText) platformRatingText.textContent = ratingWords[val] || "";
+          platformStars.forEach(s => { const isFull = parseInt(s.getAttribute("data-val")) <= val; s.innerHTML = getPfStarSvg(isFull); });
         });
+        star.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); star.click(); } });
       });
 
       platformReviewForm.addEventListener("submit", async (e) => {
