@@ -1,4 +1,4 @@
-const CACHE_NAME = 'compartilhar-projetos-v3';
+const CACHE_NAME = 'compartilhar-projetos-v4';
 
 // Ficheiros essenciais para guardar logo de início
 const ASSETS_TO_CACHE = [
