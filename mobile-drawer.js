@@ -15,11 +15,22 @@
     var pill = document.getElementById("subPill");
     var av = document.getElementById("mnAvatar");
     var st = document.getElementById("mnStatus");
-    if (ini && av) av.textContent = ini.textContent;
+    // Copia a bolinha do topo por inteiro: foto (se houver) ou iniciais + cor
+    if (ini && av) {
+      av.textContent = ini.textContent;
+      av.style.background = ini.style.background;
+      av.style.backgroundImage = ini.style.backgroundImage;
+      av.style.backgroundSize = "cover";
+      av.style.backgroundPosition = "center";
+    }
     if (pill && st) { st.textContent = pill.textContent; st.className = "mn-chip " + (pill.className.match(/active|expired|free/) || [""])[0]; }
     var sw = document.getElementById("mnTheme");
     if (sw) sw.setAttribute("aria-checked", document.documentElement.getAttribute("data-theme") === "dark" ? "true" : "false");
   }
+
+  // Quando a foto é trocada ou removida, a bolinha do menu atualiza junto
+  var topo = document.getElementById("avatarInitial");
+  if (topo) new MutationObserver(sincronizar).observe(topo, { attributes: true, attributeFilter: ["style"], childList: true });
 
   if (overlay) overlay.addEventListener("click", fechar);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) fechar(); });
