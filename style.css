@@ -2408,3 +2408,73 @@ a.sub-pill.free:hover{background:var(--blue-50);color:var(--blue-700)}
   body:not(.is-guest) #mobileNav .guest-only{display:none !important}
 }
 @media (prefers-reduced-motion:reduce){.nav-overlay,#mobileNav,#mobileNav .mn-sw,#mobileNav .mn-sw::after{transition:none !important}}
+
+/* =========================================================
+   CELULAR: menu do painel flutuante no rodapé
+   ========================================================= */
+@media (max-width:900px){
+  .dash-shell .dash-sidebar{
+    position:fixed !important;top:auto !important;
+    left:10px !important;right:10px !important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    width:auto !important;max-width:560px !important;min-height:0 !important;
+    margin:0 auto !important;padding:6px !important;gap:2px !important;
+    background:#1D4ED8 !important;border-radius:22px !important;z-index:900;
+    box-shadow:0 14px 34px rgba(8,23,54,.38) !important;
+  }
+  .dash-shell .side-link{
+    flex-direction:column !important;align-items:center !important;gap:3px !important;
+    flex:1 0 68px !important;min-height:54px !important;padding:6px 4px !important;
+    background:transparent !important;border-radius:16px !important;
+    font-size:10.5px !important;line-height:1.2 !important;
+  }
+  .dash-shell .side-link svg{width:20px !important;height:20px !important}
+  .dash-shell .side-link.active{background:#FBBF24 !important;color:#0B1B4D !important}
+  .dash-shell .dash-main{padding-bottom:104px !important}
+
+  /* o que também fica no rodapé sobe para não ficar em cima do menu */
+  body:has(.dash-sidebar) .support-bubble-btn,
+  body:has(.dash-sidebar) .support-window{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
+  body:has(.dash-sidebar) .toast-stack{bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
+  body:has(.dash-sidebar) footer{padding-bottom:84px}
+}
+
+/* =========================================================
+   CELULAR: cards dos planos um do lado do outro
+   ========================================================= */
+@media (max-width:640px){
+  .plans-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
+  .plans-grid .plan-card,
+  .plans-grid .plan-card.card-teste,
+  .plans-grid .plan-card.card-4dias,
+  .plans-grid .plan-card.card-mensal{padding:20px 12px 14px;border-radius:16px;min-width:0}
+  .plans-grid .plan-name,
+  .plans-grid .card-teste .plan-name,
+  .plans-grid .card-4dias .plan-name,
+  .plans-grid .card-mensal .plan-name{font-size:11px;letter-spacing:.06em}
+  .plans-grid .plan-price{font-size:30px;margin-top:10px}
+  .plans-grid .plan-price span{font-size:14px}
+  .plans-grid .plan-day{font-size:11px;padding:4px 8px;margin-top:10px}
+  .plans-grid .plan-duration{font-size:12px}
+  .plans-grid .plan-save{font-size:11px;padding:6px 8px;margin-top:10px}
+  .plans-grid .plan-features{margin:14px 0 16px;padding-top:14px;gap:9px}
+  .plans-grid .plan-features li{font-size:12px;gap:6px;line-height:1.4}
+  .plans-grid .plan-features li::before{width:16px;height:16px;font-size:9px}
+  .plans-grid .btn-plan{font-size:12px;line-height:1.25;padding:10px 6px;min-height:44px;white-space:normal}
+  .plans-grid .plan-card.featured::before{left:50%;transform:translateX(-50%);content:"MELHOR PREÇO";font-size:9.5px;padding:5px 10px}
+}
+
+/* Planos da página inicial, lado a lado no celular */
+@media (max-width:760px){
+  .home-plans{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .home-plan{padding:18px 12px;min-width:0}
+  .home-plan h3{font-size:15px;line-height:1.3}
+  .home-plan .hp-price{font-size:26px}
+  .home-plan .hp-note{font-size:12px}
+  .home-plan ul{margin:14px 0 18px;font-size:12.5px;gap:8px}
+  .home-plan li{padding-left:18px}
+  .home-plan li::before{width:10px;height:6px}
+  .home-plan .btn{width:100%;padding:10px 6px;font-size:13px;white-space:normal;text-align:center}
+}
+
+[data-theme="dark"] .home-plan:not(.home-plan-featured) h3{color:#fff}
