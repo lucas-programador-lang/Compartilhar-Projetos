@@ -80,6 +80,35 @@ import { enhanceUserMenu } from "./user-menu.js";
     stack.appendChild(el); setTimeout(() => { el.classList.add("leaving"); setTimeout(() => el.remove(), 220); }, 3600);
   }
 
+  // Copia um texto no computador, no celular e dentro do app Android.
+  // Tenta a área de transferência moderna e, se o navegador recusar,
+  // usa o método antigo (campo escondido + execCommand).
+  function copiarTexto(texto, mensagem) {
+    const ok = () => toast(mensagem || "Copiado!", "success");
+    const reserva = () => {
+      const campo = document.createElement("textarea");
+      campo.value = texto; campo.setAttribute("readonly", "");
+      campo.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+      document.body.appendChild(campo); campo.focus(); campo.select(); campo.setSelectionRange(0, texto.length);
+      let copiou = false;
+      try { copiou = document.execCommand("copy"); } catch (e) { copiou = false; }
+      campo.remove();
+      if (copiou) ok(); else toast("Não consegui copiar. Toque e segure o link para copiar.", "error");
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok).catch(reserva);
+    else reserva();
+  }
+
+  // Abre o "compartilhar" do celular/app; se não existir, copia o link.
+  function compartilharConteudo(titulo, texto, url) {
+    if (typeof Android !== "undefined" && Android.compartilhar) { Android.compartilhar(titulo, texto, url); return; }
+    if (navigator.share) {
+      navigator.share({ title: titulo, text: texto, url }).catch((err) => { if (err && err.name !== "AbortError") copiarTexto(url, "Link copiado!"); });
+      return;
+    }
+    copiarTexto(url, "Link copiado!");
+  }
+
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
   function categoryName(id) { const c = db.categories.find((c) => c.id === id); return c ? c.name : "Geral"; }
@@ -335,7 +364,7 @@ import { enhanceUserMenu } from "./user-menu.js";
       if (user && isSubscriptionActive(user) && !handled) { handled = true; overlay.remove(); toast("Pagamento confirmado — assinatura ativa!", "success"); Promise.resolve().then(() => { if (typeof stopWatching === "function") stopWatching(); }); render({ navigation: true }); }
     });
     stopWatching = unsubscribe;
-    qs("#pixCopyBtn", overlay).addEventListener("click", () => { navigator.clipboard.writeText(pix.code || ""); toast("Código copiado!", "success"); });
+    qs("#pixCopyBtn", overlay).addEventListener("click", () => { copiarTexto(pix.code || "", "Código copiado!"); });
     qs("#pixCloseBtn", overlay).addEventListener("click", () => { overlay.remove(); handled = true; if (typeof stopWatching === "function") stopWatching(); });
   }
 
@@ -588,6 +617,9 @@ import { enhanceUserMenu } from "./user-menu.js";
     app.innerHTML = html;
     if (isNavigation) { window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" }); }
     bindPageEvents(path);
+    // No menu flutuante do celular, deixa a página atual sempre visível
+    const barra = qs(".dash-sidebar"); const atual = barra && qs(".side-link.active", barra);
+    if (atual) barra.scrollLeft = atual.offsetLeft - (barra.clientWidth - atual.offsetWidth) / 2;
     if (typeof Android !== "undefined" && Android.atualizarRota) { Android.atualizarRota(path); }
   }
 
@@ -1294,7 +1326,7 @@ import { enhanceUserMenu } from "./user-menu.js";
           <div class="pd-row"><span>Categoria</span><span>${escapeHtml(categoryName(p.categoryId))}</span></div>
           <div class="pd-row"><span>Publicado em</span><span>${fmtDate(p.createdAt)}</span></div>
           <a href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" style="margin-top: 16px;">Acessar projeto ↗</a>
-          <button type="button" class="btn btn-outline-gold btn-block" style="margin-top:8px" onclick="compartilharConteudo('${escapeHtml(p.title)}', 'Olha esse projeto na plataforma:', location.origin + '/projetos/' + '${p.id}')">Compartilhar projeto</button>
+          <button type="button" class="btn btn-outline-gold btn-block" style="margin-top:8px" data-share-title="${escapeHtml(p.title)}">Compartilhar projeto</button>
         </aside>
       </div>
     </div>`;
@@ -1666,35 +1698,11 @@ import { enhanceUserMenu } from "./user-menu.js";
     const profileForm = qs("#profileForm");
     if (profileForm) { profileForm.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(profileForm); const user = currentUser(); const rawDoc = fd.get("document"); const digits = onlyDigits(rawDoc); if (digits && !isValidDocument(digits)) { toast("CPF/CNPJ inválido.", "error"); return; } updateUserProfile(user.id, { name: fd.get("name").trim() || user.name, bio: sanitizeText(fd.get("bio") || ""), document: digits || user.document || "", }).then(() => toast("Perfil atualizado!", "success")).catch((err) => toast(err.message, "error")); }); }
 
-    const copyBtn = qs("#copyRefLink"); 
-    if (copyBtn) { 
-        copyBtn.addEventListener("click", () => { 
-            const linkText = qs("#refLinkText").textContent;
-            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            
-            if (isMobile && (typeof Android !== "undefined" || navigator.share)) {
-                window.compartilharConteudo(
-                    "Convite: Compartilhar Projetos", 
-                    "Faça parte da nossa vitrine de criadores e desenvolvedores. Cadastre-se gratuitamente, publique seu portfólio e dê mais visibilidade às suas ideias!", 
-                    linkText
-                );
-            } else {
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(linkText).then(() => toast("Link copiado!", "success")).catch(() => fallbackCopy(linkText));
-                } else {
-                    fallbackCopy(linkText);
-                }
-            }
-
-            function fallbackCopy(text) {
-                const textArea = document.createElement("textarea");
-                textArea.value = text; textArea.style.position = "fixed"; textArea.style.opacity = "0";
-                document.body.appendChild(textArea); textArea.focus(); textArea.select();
-                try { document.execCommand('copy'); toast("Link copiado!", "success"); } catch (err) { toast("Erro ao copiar o link.", "error"); }
-                document.body.removeChild(textArea);
-            }
-        }); 
+    const copyBtn = qs("#copyRefLink");
+    if (copyBtn) {
+        copyBtn.addEventListener("click", () => copiarTexto(qs("#refLinkText").textContent, "Link copiado!"));
     }
+    qsa("[data-share-title]").forEach((b) => { b.addEventListener("click", () => compartilharConteudo(b.getAttribute("data-share-title"), "Olha esse projeto na plataforma:", location.href)); });
     const withdrawForm = qs("#withdrawForm"); if (withdrawForm) { withdrawForm.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(withdrawForm); Promise.resolve().then(() => requestWithdrawal(parseFloat(fd.get("amount")), fd.get("pixKey"))).then(() => { toast("Saque enviado!", "success"); render({ navigation: false }); }).catch((err) => toast(err.message, "error")); }); }
     qsa(".rf-tab").forEach((btn) => { btn.addEventListener("click", () => { qsa(".rf-tab").forEach((b) => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); }); qsa(".rf-pane").forEach((p) => { p.hidden = p.id !== btn.getAttribute("data-pane"); }); }); });
     qsa("[data-ref-copy]").forEach((b) => { b.addEventListener("click", () => { const c = qs("#copyRefLink"); if (c) c.click(); }); });
