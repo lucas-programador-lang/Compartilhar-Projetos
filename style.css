@@ -2542,3 +2542,8 @@ a.sub-pill.free:hover{background:var(--blue-50);color:var(--blue-700)}
   .support-nudge { width: 250px; right: 16px; }
   body:has(.plans-grid) .support-nudge.is-first { display: none; }
 }
+
+/* ===== Marca: A refinada ===== */
+.brand-name { font-weight: 600; letter-spacing: -.035em; }
+.brand-name em { font-weight: 800; color: var(--blue-600); }
+[data-theme="dark"] .site-header .brand-name em { color: #8fadff; }
