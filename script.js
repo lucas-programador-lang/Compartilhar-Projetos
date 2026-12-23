@@ -752,45 +752,37 @@ import { enhanceUserMenu } from "./user-menu.js";
                       </div>
                   </div>
                   <div class="support-header-actions">
-                      <button class="support-icon-btn" id="endChatBtnUser" title="Sair do chat">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                      </button>
-                      <button class="support-close" id="closeChatBtn">&times;</button>
+                      <button type="button" class="support-icon-btn support-end-btn" id="endChatBtnUser">Encerrar</button>
+                      <button type="button" class="support-close" id="closeChatBtn" aria-label="Fechar">&times;</button>
                   </div>
               </div>
               <div class="support-welcome" id="supportWelcome">
                   <div class="support-welcome-hero">
-                      <p class="support-welcome-eyebrow">Bem-vindo ao Suporte</p>
                       <h3>Como podemos ajudar?</h3>
+                      <p>Veja as respostas rápidas ou envie uma mensagem.</p>
                   </div>
-                  <button class="support-start-chat-btn" id="startNewChatBtn" type="button">
-                      <span>
-                          <strong>Iniciar novo chat com o suporte</strong>
-                          <small>Fale diretamente com a nossa equipe</small>
-                      </span>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                  </button>
                   <div class="support-faq-head">
                       <span>Perguntas frequentes</span>
                   </div>
                   <div class="support-faq-list" id="supportFaqList">
                       <div class="support-faq-item">
-                          <button type="button" class="support-faq-q">O que é o Compartilhar Projetos?<span class="support-faq-plus">+</span></button>
-                          <div class="support-faq-a">É uma plataforma de assinatura para publicar e descobrir projetos incríveis, com programa de indicação e ranking mensal.</div>
+                          <button type="button" class="support-faq-q">O que é o Compartilhar Projetos?<span class="support-faq-plus" aria-hidden="true"></span></button>
+                          <div class="support-faq-a">Uma plataforma por assinatura para publicar e descobrir projetos. Também tem programa de indicação e ranking mensal.<button type="button" class="support-faq-help">Ainda com dúvida? Fale com o suporte</button></div>
                       </div>
                       <div class="support-faq-item">
-                          <button type="button" class="support-faq-q">Como funciona o pagamento?<span class="support-faq-plus">+</span></button>
-                          <div class="support-faq-a">Exclusivamente via Pix. Você escolhe um plano, gera o QR Code, paga, e a assinatura é ativada automaticamente assim que o pagamento é confirmado.</div>
+                          <button type="button" class="support-faq-q">Como funciona o pagamento?<span class="support-faq-plus" aria-hidden="true"></span></button>
+                          <div class="support-faq-a">Só por Pix. Escolha um plano, gere o QR Code e pague. A assinatura é ativada automaticamente após a confirmação.<button type="button" class="support-faq-help">Ainda com dúvida? Fale com o suporte</button></div>
                       </div>
                       <div class="support-faq-item">
-                          <button type="button" class="support-faq-q">Meu projeto foi rejeitado, e agora?<span class="support-faq-plus">+</span></button>
-                          <div class="support-faq-a">Você recebe uma notificação explicando o motivo e pode editar e reenviar o mesmo projeto com as correções, sem precisar publicar do zero.</div>
+                          <button type="button" class="support-faq-q">Meu projeto foi rejeitado, e agora?<span class="support-faq-plus" aria-hidden="true"></span></button>
+                          <div class="support-faq-a">Você recebe uma notificação com o motivo. Corrija o mesmo projeto e reenvie, sem publicar do zero.<button type="button" class="support-faq-help">Ainda com dúvida? Fale com o suporte</button></div>
                       </div>
                       <div class="support-faq-item">
-                          <button type="button" class="support-faq-q">Como recebo minha comissão de indicação?<span class="support-faq-plus">+</span></button>
-                          <div class="support-faq-a">A comissão fica disponível no seu painel assim que o indicado assina um plano. Você solicita o saque (mínimo de R$ 10,00) e recebe via Pix depois da aprovação.</div>
+                          <button type="button" class="support-faq-q">Como recebo minha comissão de indicação?<span class="support-faq-plus" aria-hidden="true"></span></button>
+                          <div class="support-faq-a">Ela aparece no seu painel quando o indicado assina um plano. Peça o saque (mínimo de R$ 10,00). Após a aprovação, o valor vai por Pix.<button type="button" class="support-faq-help">Ainda com dúvida? Fale com o suporte</button></div>
                       </div>
                   </div>
+                  <button class="support-start-chat-btn" id="startNewChatBtn" type="button">Enviar mensagem</button>
               </div>
               <div class="support-body" id="supportBody" style="padding-top: 0; display:none;">
                   <!-- Mensagens entram aqui -->
@@ -800,14 +792,15 @@ import { enhanceUserMenu } from "./user-menu.js";
                   <p class="muted text-center" style="font-size:13px; margin-bottom: 16px; padding: 0 20px;">A conversa de suporte foi encerrada. Precisa de mais ajuda?</p>
                   <button class="btn btn-primary btn-sm" id="restartChatBtn" type="button">Iniciar novo chat</button>
               </div>
+              <div class="support-note" id="supportNote" style="display:none">O chat encerra após 5 min sem atividade</div>
               <div class="support-attach-preview" id="supportAttachPreview" style="display:none"></div>
               <form class="support-footer" id="supportForm">
                   <label class="support-attach-btn" title="Anexar foto">
                       <input type="file" id="supportImageInput" accept="image/*" multiple hidden>
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
                   </label>
-                  <input type="text" id="supportInput" placeholder="Escreva a sua mensagem..." autocomplete="off">
-                  <button type="submit">
+                  <input type="text" id="supportInput" placeholder="Escreva sua mensagem" aria-label="Sua mensagem" autocomplete="off">
+                  <button type="submit" aria-label="Enviar">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                   </button>
               </form>
@@ -842,6 +835,7 @@ import { enhanceUserMenu } from "./user-menu.js";
       function showWelcomeScreen() {
           welcomeBox.style.display = "flex";
           body.style.display = "none"; form.style.display = "none"; restartBox.style.display = "none";
+          document.getElementById("supportNote").style.display = "none";
       }
       function showChatScreen() {
           welcomeBox.style.display = "none";
@@ -854,6 +848,16 @@ import { enhanceUserMenu } from "./user-menu.js";
               const item = btn.closest(".support-faq-item");
               item.classList.toggle("is-open");
           });
+      });
+
+      document.querySelectorAll("#supportFaqList .support-faq-help").forEach((btn) => {
+          btn.addEventListener("click", () => startNewChatBtn.click());
+      });
+      body.addEventListener("click", (e) => {
+          const chip = e.target.closest(".support-chip");
+          if (!chip) return;
+          input.value = chip.textContent + ": ";
+          input.focus();
       });
 
       startNewChatBtn.addEventListener("click", () => {
@@ -870,6 +874,7 @@ import { enhanceUserMenu } from "./user-menu.js";
       });
 
       function applyChatState(closed) {
+          document.getElementById("supportNote").style.display = closed ? "none" : "block";
           if (closed) {
               body.style.display = "none"; form.style.display = "none"; restartBox.style.display = "flex";
           } else {
@@ -964,10 +969,11 @@ import { enhanceUserMenu } from "./user-menu.js";
           if (data.unreadUser && !chatWin.classList.contains("open")) { badge.style.display = "flex"; }
 
           // NOVO BANNER LIMPO
-          body.innerHTML = `<div style="background: var(--surface-alt, #f8fafc); color: var(--ink-500, #64748b); padding: 10px 14px; font-size: 11px; text-align: center; font-weight: 500; margin: 0 -16px 16px -16px; border-bottom: 1px solid var(--border-soft, #e2e8f0); letter-spacing: 0.02em;">O atendimento é encerrado automaticamente após 5 minutos de inatividade.</div>`;
+          body.innerHTML = "";
           
           if (!data.messages) {
-              body.innerHTML += '<p class="muted text-center" style="font-size: 12px; margin-top: 20px;">Envie-nos uma mensagem e responderemos em breve.</p>';
+              body.innerHTML = '<div class="chat-msg admin">Olá! Sobre o que você precisa de ajuda?</div><div class="support-chips">' +
+                  ["Pagamento", "Projeto rejeitado", "Comissão", "Outro"].map((t) => `<button type="button" class="support-chip">${t}</button>`).join("") + '</div>';
           } else {
               const msgs = Object.values(data.messages).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
