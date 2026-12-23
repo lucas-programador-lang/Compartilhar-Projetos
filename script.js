@@ -805,11 +805,16 @@ import { enhanceUserMenu } from "./user-menu.js";
                   </button>
               </form>
           </div>
-          <button class="support-bubble-btn" id="openChatBtn">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v5Z"></path>
-                  <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"></path>
-              </svg>
+          <div class="support-nudge" id="supportNudge" hidden>
+              <div class="support-nudge-row">
+                  <span class="support-nudge-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2zM18 18c0 2-2 3-5 3"/></svg></span>
+                  <div class="support-nudge-text"><strong id="supportNudgeTitle"></strong><p id="supportNudgeSub"></p></div>
+                  <button type="button" class="support-nudge-close" id="supportNudgeClose" aria-label="Dispensar">&times;</button>
+              </div>
+              <button type="button" class="support-nudge-action" id="supportNudgeAction"></button>
+          </div>
+          <button type="button" class="support-bubble-btn" id="openChatBtn" aria-label="Abrir suporte">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2zM18 18c0 2-2 3-5 3"/></svg>
               <span class="badge-unread" id="chatUnreadBadge" style="display: none;">!</span>
           </button>
       `;
@@ -841,6 +846,33 @@ import { enhanceUserMenu } from "./user-menu.js";
           welcomeBox.style.display = "none";
           applyChatState(isChatClosed);
       }
+
+      // Balão acima do botão: convite (só na primeira visita) ou aviso de resposta
+      const nudge = document.getElementById("supportNudge");
+      const seenKey = "supportNudgeSeen";
+      let nudgeKind = null, nudgeTimer, replyDismissed = false;
+      function hideNudge() { clearTimeout(nudgeTimer); nudge.hidden = true; nudgeKind = null; }
+      function showNudge(kind) {
+          clearTimeout(nudgeTimer);
+          nudgeKind = kind;
+          const reply = kind === "reply";
+          nudge.classList.toggle("is-first", !reply);
+          document.getElementById("supportNudgeTitle").textContent = reply ? "Resposta do suporte" : "Dúvidas sobre os planos?";
+          document.getElementById("supportNudgeSub").textContent = reply ? "Há uma mensagem nova para você." : "Veja como funcionam o Pix e a assinatura.";
+          document.getElementById("supportNudgeAction").textContent = reply ? "Abrir conversa" : "Ver respostas";
+          nudge.hidden = false;
+          if (!reply) nudgeTimer = setTimeout(hideNudge, 8000);
+      }
+      document.getElementById("supportNudgeClose").addEventListener("click", () => {
+          if (nudgeKind === "reply") replyDismissed = true;
+          hideNudge();
+      });
+      document.getElementById("supportNudgeAction").addEventListener("click", () => {
+          const reply = nudgeKind === "reply";
+          fab.click();
+          if (reply) startNewChatBtn.click();
+      });
+      if (!localStorage.getItem(seenKey)) { localStorage.setItem(seenKey, "1"); showNudge("first"); }
 
       // FAQ expansível (acordeão simples)
       document.querySelectorAll("#supportFaqList .support-faq-q").forEach((btn) => {
@@ -882,7 +914,7 @@ import { enhanceUserMenu } from "./user-menu.js";
           }
       }
       fab.addEventListener("click", () => {
-          chatWin.classList.add("open"); badge.style.display = "none"; marcarChatLidoUser(user.id);
+          hideNudge(); chatWin.classList.add("open"); badge.style.display = "none"; marcarChatLidoUser(user.id);
           // Sempre mostra a tela de boas-vindas/FAQ primeiro ao abrir o
           // balão; a conversa só aparece depois de clicar em "Iniciar
           // novo chat com o suporte".
@@ -966,7 +998,13 @@ import { enhanceUserMenu } from "./user-menu.js";
               isChatClosed = false; localStorage.removeItem(hiddenKey); applyChatState(false);
           }
 
-          if (data.unreadUser && !chatWin.classList.contains("open")) { badge.style.display = "flex"; }
+          if (data.unreadUser && !chatWin.classList.contains("open")) {
+              badge.style.display = "flex";
+              if (!replyDismissed) showNudge("reply");
+          } else if (!data.unreadUser) {
+              replyDismissed = false;
+              if (nudgeKind === "reply") hideNudge();
+          }
 
           // NOVO BANNER LIMPO
           body.innerHTML = "";
