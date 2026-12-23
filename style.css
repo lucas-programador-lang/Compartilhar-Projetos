@@ -2518,3 +2518,9 @@ a.sub-pill.free:hover{background:var(--blue-50);color:var(--blue-700)}
 @media (max-width: 480px) {
   .support-widget .support-window.open, body:has(.dash-sidebar) .support-widget .support-window.open { position: fixed; inset: 0 !important; width: 100%; height: 100dvh; max-height: none; border-radius: 0; z-index: 10000; }
 }
+
+/* Celular: os quatro planos numa linha, arrastando para o lado */
+@media (max-width:640px){
+  .plans-grid{display:flex;overflow-x:auto;gap:10px;padding:16px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .plans-grid .plan-card{flex:0 0 44%;scroll-snap-align:start}
+}
