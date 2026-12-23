@@ -2478,3 +2478,43 @@ a.sub-pill.free:hover{background:var(--blue-50);color:var(--blue-700)}
 }
 
 [data-theme="dark"] .home-plan:not(.home-plan-featured) h3{color:#fff}
+
+/* ===== Chat de suporte: visual "A" ===== */
+.support-window { height: 600px; max-height: calc(100dvh - 110px); border-radius: 20px; background: var(--surface); }
+.support-header { background: var(--surface); color: var(--ink-900); border-bottom: 1px solid var(--border); }
+.support-header h4 { color: var(--ink-900); }
+.support-header p { color: var(--ink-600); opacity: 1; }
+.support-avatar { background: var(--gold-100); color: var(--gold-700); }
+.support-close, .support-close:hover, .support-icon-btn, .support-icon-btn:hover { color: var(--ink-900); }
+.support-close { width: 40px; height: 40px; }
+.support-close:hover, .support-icon-btn:hover { background: var(--surface-alt); }
+.support-end-btn { width: auto; height: 36px; padding: 0 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.support-welcome, .support-window .support-body, .support-restart { background: var(--surface); }
+.support-welcome-hero { background: none; color: var(--ink-900); padding: 18px 16px 12px; }
+.support-welcome-hero h3 { font-size: 21px; }
+.support-welcome-hero p { margin: 6px 0 0; font-size: 13px; color: var(--ink-600); }
+.support-faq-head { padding: 0 16px 8px; }
+.support-faq-list { margin: 0 16px; padding: 0; gap: 0; flex-shrink: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.support-faq-item { border: 0; border-radius: 0; background: none; }
+.support-faq-item + .support-faq-item { border-top: 1px solid var(--border); }
+.support-faq-item.is-open { background: var(--surface-warm); }
+.support-faq-q { min-height: 52px; }
+.support-faq-plus { width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.support-faq-item.is-open .support-faq-plus { transform: rotate(225deg); }
+.support-faq-a { visibility: hidden; }
+.support-faq-item.is-open .support-faq-a { visibility: visible; max-height: 260px; }
+.support-faq-help { display: block; min-height: 40px; padding: 0; border: 0; background: none; color: var(--gold-700); font-family: inherit; font-size: 12.5px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.support-start-chat-btn { margin: auto 16px 16px; padding-top: 16px; min-height: 52px; flex-shrink: 0; justify-content: center; border: 0; background: var(--gold-500); color: #1a1204; font-weight: 700; font-size: 15px; }
+.support-faq-list { margin-bottom: 14px; }
+.support-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.support-chip { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--gold-500); background: none; color: var(--gold-700); font: inherit; font-size: 13px; cursor: pointer; }
+.support-note { padding: 8px 12px 0; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--ink-600); }
+.support-footer { align-items: center; gap: 4px; margin: 8px 12px 12px; padding: 4px; border: 1px solid var(--ink-600); border-radius: 16px; }
+.support-footer input, .support-footer input:focus { min-width: 0; height: 40px; border: 0; background: none; }
+.support-footer:focus-within { border-color: var(--gold-500); box-shadow: 0 0 0 2px var(--gold-500); }
+.support-footer button { border-radius: 12px; }
+.support-footer .support-attach-btn { border: 0; background: none; }
+.support-attach-preview[style*="none"] ~ .support-footer input:placeholder-shown ~ button { background: var(--surface-alt); color: var(--ink-600); }
+@media (max-width: 480px) {
+  .support-widget .support-window.open, body:has(.dash-sidebar) .support-widget .support-window.open { position: fixed; inset: 0 !important; width: 100%; height: 100dvh; max-height: none; border-radius: 0; z-index: 10000; }
+}
